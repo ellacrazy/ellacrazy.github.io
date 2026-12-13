@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>คลังมังงะ & มังฮวาแปลไทย</title>
+
+  <!-- ฟอนต์ภาษาไทยสวยๆ จาก Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS & PapaParse (สำหรับอ่านไฟล์ CSV จาก Google Sheets) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"IBM Plex Sans Thai"', 'sans-serif'],
+          },
+          colors: {
+            base: '#0b0c10',
+            surface: '#14161e',
+            card: '#1a1d27',
+            accent: '#e11d48', // สีหลัก (แดงกุหลาบสไตล์โมเดิร์น แก้รหัสสีตรงนี้ได้)
+            accentHover: '#f43f5e',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #0b0c10;
+      color: #f3f4f6;
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+    }
+    /* ซ่อน Scrollbar แนวนอนให้ดูสะอาดตา */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* จำกัดบรรทัดข้อความ */
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .line-clamp-3 {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-accent selection:text-white">
+
+  <!-- ================= แถบเมนูด้านบน (Navbar) ================= -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-base/90 backdrop-blur-md">
+    <div class="mx-auto max-w-7xl px-4 py-3 sm:px-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- โลโก้ & ชื่อเว็บ -->
+        <a href="#" onclick="resetAllFilters(); return false;" class="flex items-center gap-3 group">
+          <div id="site-logo-badge" class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-orange-500 font-bold text-white shadow-lg shadow-accent/25 text-lg">
+            M
+          </div>
+          <div>
+            <h1 id="site-name" class="text-lg font-bold tracking-wide text-white group-hover:text-accentHover transition">
+              คลังแปลไทย
+            </h1>
+            <p id="site-tagline" class="text-xs text-gray-400">
+              มังงะ มังฮวา และนิยายแปลไทย · รวมทุกช่องทางอ่าน
+            </p>
+          </div>
+        </a>
+
+        <!-- ช่องค้นหา + ปุ่มเครื่องมือ -->
+        <div class="flex flex-1 items-center justify-end gap-2 sm:max-w-md">
+          <div class="relative flex-1">
+            <input
+              id="search-input"
+              type="text"
+              placeholder="ค้นหาชื่อเรื่อง (ไทย / อังกฤษ)..."
+              class="w-full rounded-xl border border-white/10 bg-surface py-2 pl-9 pr-8 text-sm text-white placeholder-gray-500 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+            />
+            <svg class="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <button id="clear-search" class="hidden absolute right-2.5 top-2 text-gray-400 hover:text-white text-sm" title="ล้างคำค้นหา">✕</button>
+          </div>
+
+          <button
+            onclick="openRandomItem()"
+            class="flex items-center gap-1.5 rounded-xl border border-white/10 bg-surface px-3 py-2 text-sm font-medium text-gray-200 hover:border-accent/60 hover:bg-card transition shrink-0"
+            title="สุ่มเรื่องน่าอ่าน"
+          >
+            <span>🎲</span>
+            <span class="hidden sm:inline">สุ่ม</span>
+          </button>
+
+          <button
+            id="btn-bookmark-view"
+            onclick="toggleBookmarkView()"
+            class="flex items-center gap-1.5 rounded-xl border border-white/10 bg-surface px-3 py-2 text-sm font-medium text-gray-200 hover:border-accent/60 hover:bg-card transition shrink-0"
+            title="รายการที่บันทึกไว้"
+          >
+            <span>🔖</span>
+            <span class="hidden sm:inline">รายการของฉัน</span>
+            <span id="bookmark-count" class="rounded-full bg-white/10 px-1.5 py-0.5 text-xs">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- แถบสถิติสรุป (เหมือน yakksha.com) -->
+      <div id="stats-bar" class="mt-3 flex flex-wrap items-center gap-2 text-xs text-gray-400 border-t border-white/5 pt-2.5">
+        <span>ทั้งหมด <strong id="stat-total" class="text-white">0</strong> เรื่อง</span>
+        <span class="text-white/20">·</span>
+        <span>กำลังลง <strong id="stat-ongoing" class="text-emerald-400">0</strong></span>
+        <span class="text-white/20">·</span>
+        <span>จบซีซั่น <strong id="stat-hiatus" class="text-amber-400">0</strong></span>
+        <span class="text-white/20">·</span>
+        <span>จบแล้ว <strong id="stat-completed" class="text-sky-400">0</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 space-y-10">
+
+    <!-- ================= สถานะกำลังโหลด / แจ้งเตือน ================= -->
+    <div id="loading-state" class="py-20 text-center">
+      <div class="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-white/10 border-t-accent"></div>
+      <p class="mt-4 text-sm text-gray-400">กำลังดึงข้อมูลจาก Google Sheets...</p>
+    </div>
+
+    <div id="error-state" class="hidden rounded-2xl border border-red-500/30 bg-red-500/10 p-6 text-center">
+      <p class="text-base font-semibold text-red-300">ไม่สามารถโหลดข้อมูลจาก Google Sheets ได้</p>
+      <p id="error-detail" class="mt-1 text-xs text-gray-400"></p>
+      <button onclick="loadData()" class="mt-4 rounded-xl bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accentHover">
+        ลองโหลดใหม่อีกครั้ง
+      </button>
+    </div>
+
+    <!-- ================= เนื้อหาหลัก (แสดงเมื่อโหลดสำเร็จ) ================= -->
+    <div id="main-content" class="hidden space-y-10">
+
+      <!-- 1. สไลด์เรื่องใหม่ / อัปเดตเด่น (Hero Showcase) -->
+      <section id="hero-section" class="relative overflow-hidden rounded-2xl border border-white/10 bg-surface">
+        <div id="hero-slides" class="relative"></div>
+        <!-- ปุ่มควบคุมสไลด์ -->
+        <div id="hero-controls" class="hidden absolute bottom-4 right-4 z-20 flex items-center gap-2">
+          <button onclick="prevSlide()" class="flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white hover:bg-accent transition">←</button>
+          <span id="hero-counter" class="rounded-full bg-black/60 px-2.5 py-1 text-xs text-gray-200">1 / 1</span>
+          <button onclick="nextSlide()" class="flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white hover:bg-accent transition">→</button>
+        </div>
+      </section>
+
+      <!-- 2. แถบอัปเดตล่าสุด (เลื่อนแนวนอนได้) -->
+      <section id="latest-section">
+        <div class="mb-4 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="h-5 w-1.5 rounded-full bg-accent"></span>
+            <h2 class="text-lg font-bold text-white">อัปเดตล่าสุด</h2>
+          </div>
+          <span class="text-xs text-gray-500">เลื่อนซ้าย-ขวาเพื่อดูเพิ่มเติม →</span>
+        </div>
+        <div id="latest-strip" class="no-scrollbar flex gap-3.5 overflow-x-auto pb-2 snap-x"></div>
+      </section>
+
+      <!-- 3. คลังเรื่องทั้งหมด + แถบตัวกรอง -->
+      <section id="catalog-section" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <span class="h-5 w-1.5 rounded-full bg-accent"></span>
+            <h2 id="catalog-heading" class="text-lg font-bold text-white">คลังเรื่องทั้งหมด</h2>
+            <span id="filtered-count" class="rounded-full bg-white/10 px-2.5 py-0.5 text-xs text-gray-300">0 เรื่อง</span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <select
+              id="sort-select"
+              onchange="renderCatalog()"
+              class="rounded-xl border border-white/10 bg-surface px-3 py-2 text-xs text-gray-200 focus:border-accent focus:outline-none"
+            >
+              <option value="updated">เรียงตาม: อัปเดตล่าสุด</option>
+              <option value="title">เรียงตาม: ชื่อเรื่อง ก-ฮ</option>
+            </select>
+
+            <button
+              id="btn-toggle-filter"
+              onclick="toggleFilterPanel()"
+              class="flex items-center gap-1.5 rounded-xl border border-white/10 bg-surface px-3.5 py-2 text-xs font-medium text-gray-200 hover:border-accent transition"
+            >
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+              </svg>
+              <span>ตัวกรอง</span>
+              <span id="active-filter-badge" class="hidden rounded-full bg-accent px-1.5 py-0.2 text-[10px] text-white">0</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- แท็บหมวดหมู่เร็ว (ทั้งหมด / มังฮวา / มังงะ / นิยาย / จบแล้ว) -->
+        <div id="type-tabs" class="no-scrollbar flex gap-2 overflow-x-auto pb-1"></div>
+
+        <!-- กล่องตัวกรองละเอียด (วันอัปเดต / สถานะ / แนวเรื่อง) -->
+        <div id="filter-panel" class="hidden rounded-2xl border border-white/10 bg-surface p-4 sm:p-5 space-y-4">
+          <div>
+            <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">วันอัปเดต</p>
+            <div id="filter-days" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div>
+            <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">สถานะ</p>
+            <div id="filter-statuses" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div>
+            <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">แนวเรื่อง (เลือกได้หลายแนว)</p>
+            <div id="filter-genres" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div class="flex justify-end border-t border-white/10 pt-3">
+            <button onclick="resetAllFilters()" class="rounded-lg px-3 py-1.5 text-xs text-gray-400 hover:bg-white/5 hover:text-white transition">
+              ล้างตัวกรองทั้งหมด
+            </button>
+          </div>
+        </div>
+
+        <!-- ตารางการ์ดผลงาน -->
+        <div id="catalog-grid" class="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"></div>
+
+        <!-- กรณีไม่พบผลลัพธ์ -->
+        <div id="empty-state" class="hidden rounded-2xl border border-white/5 bg-surface/60 py-14 text-center">
+          <p class="text-base font-medium text-gray-300">ไม่พบเรื่องที่ตรงกับเงื่อนไข</p>
+          <p class="mt-1 text-xs text-gray-500">ลองเปลี่ยนคำค้นหาหรือล้างตัวกรองดูนะครับ</p>
+          <button onclick="resetAllFilters()" class="mt-4 rounded-xl bg-white/10 px-4 py-2 text-xs text-white hover:bg-accent transition">
+            แสดงทั้งหมด
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ================= ส่วนท้ายเว็บ (Footer) ================= -->
+  <footer class="mt-16 border-t border-white/10 bg-surface/50 py-8 text-center text-xs text-gray-500">
+    <p id="footer-text">รวมรายการแปลและช่องทางอ่าน · อัปเดตอัตโนมัติจาก Google Sheets</p>
+  </footer>
+
+  <!-- ================= หน้าต่างรายละเอียดเรื่อง (Popup Modal) ================= -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm" onclick="if(event.target === this) closeModal()">
+    <div class="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/15 bg-surface shadow-2xl">
+      <button
+        onclick="closeModal()"
+        class="sticky float-right right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-gray-300 hover:bg-accent hover:text-white transition"
+        aria-label="ปิด"
+      >
+        ✕
+      </button>
+      <div id="modal-body" class="p-5 sm:p-6"></div>
+    </div>
+  </div>
+
+  <!-- ================= โค้ดทำงานหลัก (JavaScript) ================= -->
+  <script>
+    // =========================================================================
+    // ตั้งค่าเว็บของคุณตรงนี้ (แก้ไขได้ตามใจชอบ)
+    // =========================================================================
+    const CONFIG = {
+      SITE_NAME: 'คลังแปลไทย',                                   // ชื่อเว็บของคุณ
+      SITE_LOGO_LETTER: 'M',                                     // ตัวอักษรย่อบนโลโก้ (1-2 ตัว)
+      SITE_TAGLINE: 'มังงะ มังฮวา และนิยายแปลไทย · รวมทุกช่องทางอ่าน', // คำโปรยใต้ชื่อเว็บ
+      CSV_URL: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS8jiQyqU5NNYaPQ2T2yDnrisUl6T8133i5gZspE9YAXRyyHsf5IsQtNhDMLs9XrztG7KSxjgWt_ugJ/pub?gid=0&single=true&output=csv'
+    };
+
+    // ตัวแปรเก็บสถานะระบบ
+    let allItems = [];
+    let heroItems = [];
+    let currentSlide = 0;
+    let slideTimer = null;
+    let bookmarks = JSON.parse(localStorage.getItem('manga_bookmarks_v1') || '[]');
+
+    const filters = {
+      search: '',
+      type: 'ทั้งหมด',
+      day: 'ทุกวัน',
+      status: 'ทุกสถานะ',
+      genres: new Set(),
+      onlyBookmarks: false,
+    };
+
+    const WEEK_DAYS = ['ทุกวัน', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์', 'อาทิตย์'];
+
+    // ป้องกันอักขระพิเศษทำให้หน้าเว็บเพี้ยน
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // แปลงลิงก์รูปภาพ (รองรับ Google Drive Share Link อัตโนมัติด้วย)
+    function normalizeImageUrl(url) {
+      if (!url) return '';
+      const clean = url.trim();
+      const driveMatch = clean.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+      if (driveMatch) {
+        return `https://lh3.googleusercontent.com/d/${driveMatch[1]}`;
+      }
+      return clean;
+    }
+
+    // แปลงข้อความช่องทางอ่าน เช่น "เว็บหลัก|https://... , Facebook|https://..."
+    function parseReadLinks(raw) {
+      if (!raw) return [];
+      const entries = String(raw).split(/,|\n/).map(s => s.trim()).filter(Boolean);
+      const links = [];
+
+      for (const entry of entries) {
+        let label = '';
+        let url = '';
+        if (entry.includes('|')) {
+          const parts = entry.split('|');
+          label = parts[0].trim();
+          url = parts.slice(1).join('|').trim();
+        } else {
+          url = entry;
+        }
+
+        if (url && !/^https?:\/\//i.test(url) && /^www\./i.test(url)) {
+          url = 'https://' + url;
+        }
+        if (!/^https?:\/\//i.test(url)) continue;
+
+        if (!label) {
+          try {
+            const host = new URL(url).hostname.replace(/^www\./, '');
+            if (host.includes('facebook')) label = 'Facebook';
+            else if (host.includes('readawrite')) label = 'ReadAWrite';
+            else if (host.includes('dek-d')) label = 'Dek-D';
+            else if (host.includes('webtoons')) label = 'WEBTOON';
+            else if (host.includes('kakaowebtoon')) label = 'Kakao Webtoon';
+            else label = host;
+          } catch {
+            label = 'ไปหน้าอ่าน';
+          }
+        }
+        links.push({ label, url });
+      }
+      return links;
+    }
+
+    // แปลงวันที่รองรับทั้ง YYYY-MM-DD และ DD/MM/YYYY (รวมถึงปี พ.ศ.)
+    function parseDateValue(raw) {
+      if (!raw) return null;
+      const s = String(raw).trim();
+      let d = null;
+
+      // รูปแบบ YYYY-MM-DD
+      const iso = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (iso) {
+        let year = parseInt(iso[1], 10);
+        if (year > 2400) year -= 543;
+        d = new Date(year, parseInt(iso[2], 10) - 1, parseInt(iso[3], 10));
+      } else {
+        // รูปแบบ DD/MM/YYYY
+        const dmy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+        if (dmy) {
+          let year = parseInt(dmy[3], 10);
+          if (year > 2400) year -= 543;
+          d = new Date(year, parseInt(dmy[2], 10) - 1, parseInt(dmy[1], 10));
+        } else {
+          const parsed = new Date(s);
+          if (!isNaN(parsed)) d = parsed;
+        }
+      }
+      return d && !isNaN(d) ? d : null;
+    }
+
+    function formatRelativeThaiDate(dateObj) {
+      if (!dateObj) return '';
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const target = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      const diffDays = Math.round((today - target) / (1000 * 60 * 60 * 24));
+
+      if (diffDays <= 0) return 'วันนี้';
+      if (diffDays === 1) return 'เมื่อวาน';
+      if (diffDays < 30) return `${diffDays} วันที่แล้ว`;
+      return dateObj.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' });
+    }
+
+    // จัดกลุ่มสีป้ายสถานะ
+    function getStatusStyle(status) {
+      const s = (status || '').trim();
+      if (s.includes('จบแล้ว') || s === 'จบ') {
+        return { label: s || 'จบแล้ว', cls: 'bg-sky-500/20 text-sky-300 border-sky-500/30', group: 'completed' };
+      }
+      if (s.includes('ซีซั่น') || s.includes('พัก')) {
+        return { label: s, cls: 'bg-amber-500/20 text-amber-300 border-amber-500/30', group: 'hiatus' };
+      }
+      return { label: s || 'กำลังลง', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30', group: 'ongoing' };
+    }
+
+    // สร้างรูป Placeholder กรณีรูปปกโหลดไม่ได้หรือยังไม่ใส่
+    function coverFallbackHTML(title, type) {
+      return `
+        <div class="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-slate-800 via-slate-900 to-black p-4 text-center">
+          <span class="mb-2 rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-gray-300">${escapeHTML(type || 'เรื่องแปล')}</span>
+          <span class="text-xs font-semibold text-gray-300 line-clamp-3">${escapeHTML(title)}</span>
+        </div>
+      `;
+    }
+
+    // โหลดข้อมูลจาก Google Sheets
+    async function loadData() {
+      document.getElementById('loading-state').classList.remove('hidden');
+      document.getElementById('error-state').classList.add('hidden');
+      document.getElementById('main-content').classList.add('hidden');
+
+      try {
+        const res = await fetch(CONFIG.CSV_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const csvText = await res.text();
+
+        const parsed = Papa.parse(csvText, {
+          header: true,
+          skipEmptyLines: true,
+          transformHeader: h => h.trim().toLowerCase()
+        });
+
+        allItems = parsed.data
+          .map((row, idx) => {
+            const title = (row.title || row['ชื่อเรื่อง'] || '').trim();
+            if (!title) return null;
+
+            const genresRaw = row.genres || row.genre || row['แนวเรื่อง'] || '';
+            const genres = genresRaw
+              .split(/,|\/|·/)
+              .map(g => g.trim())
+              .filter(Boolean);
+
+            const dateObj = parseDateValue(row.updated_at || row['วันที่อัปเดต']);
+            const status = (row.status || row['สถานะ'] || 'กำลังลง').trim();
+
+            return {
+              id: `item-${idx}-${title}`,
+              title,
+              en_title: (row.en_title || row['ชื่ออังกฤษ'] || '').trim(),
+              type: (row.type || row['ประเภท'] || 'มังฮวา').trim(),
+              status,
+              statusGroup: getStatusStyle(status).group,
+              latest_ep: (row.latest_ep || row.ep || row['ตอนล่าสุด'] || '').trim(),
+              update_day: (row.update_day || row['วันอัปเดต'] || '').trim(),
+              genres,
+              synopsis: (row.synopsis || row['เรื่องย่อ'] || '').trim(),
+              cover_url: normalizeImageUrl(row.cover_url || row.cover || row['รูปปก'] || ''),
+              read_links: parseReadLinks(row.read_links || row.links || row['ลิงก์อ่าน'] || ''),
+              updated_at_date: dateObj,
+              updated_at_ts: dateObj ? dateObj.getTime() : 0,
+              rowIndex: idx
+            };
+          })
+          .filter(Boolean);
+
+        // เรียงข้อมูลตั้งต้นตามวันที่อัปเดตล่าสุด
+        allItems.sort((a, b) => (b.updated_at_ts - a.updated_at_ts) || (b.rowIndex - a.rowIndex));
+
+        if (allItems.length === 0) {
+          throw new Error('ยังไม่มีข้อมูลเรื่องใน Google Sheets หรือชื่อหัวคอลัมน์แถวที่ 1 ไม่ตรงกับที่กำหนด (เช่น title)');
+        }
+
+        initUI();
+        document.getElementById('loading-state').classList.add('hidden');
+        document.getElementById('main-content').classList.remove('hidden');
+      } catch (err) {
+        document.getElementById('loading-state').classList.add('hidden');
+        document.getElementById('error-state').classList.remove('hidden');
+        document.getElementById('error-detail').textContent = err.message;
+      }
+    }
+
+    function initUI() {
+      // อัปเดตสถิติ
+      document.getElementById('stat-total').textContent = allItems.length;
+      document.getElementById('stat-ongoing').textContent = allItems.filter(i => i.statusGroup === 'ongoing').length;
+      document.getElementById('stat-hiatus').textContent = allItems.filter(i => i.statusGroup === 'hiatus').length;
+      document.getElementById('stat-completed').textContent = allItems.filter(i => i.statusGroup === 'completed').length;
+      updateBookmarkCount();
+
+      // สร้างส่วนต่างๆ
+      renderHero();
+      renderLatestStrip();
+      renderFilterControls();
+      renderCatalog();
+    }
+
+    // 1. สไลด์เรื่องเด่นด้านบน (ดึง 4 เรื่องล่าสุด)
+    function renderHero() {
+      heroItems = allItems.slice(0, 4);
+      const container = document.getElementById('hero-slides');
+      const controls = document.getElementById('hero-controls');
+
+      if (heroItems.length === 0) {
+        document.getElementById('hero-section').classList.add('hidden');
+        return;
+      }
+
+      container.innerHTML = heroItems.map((item, idx) => {
+        const st = getStatusStyle(item.status);
+        return `
+          <div class="hero-slide ${idx === 0 ? 'block' : 'hidden'} relative min-h-[280px] sm:min-h-[320px] p-5 sm:p-8 flex flex-col sm:flex-row items-center gap-6">
+            ${item.cover_url ? `<div class="pointer-events-none absolute inset-0 bg-cover bg-center opacity-15 blur-xl scale-110" style="background-image:url('${escapeHTML(item.cover_url)}')"></div>` : ''}
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-base via-base/85 to-base/40"></div>
+
+            <!-- ปก -->
+            <div onclick="openModal('${escapeHTML(item.id)}')" class="relative z-10 h-52 w-36 sm:h-60 sm:w-44 shrink-0 cursor-pointer overflow-hidden rounded-xl border border-white/15 shadow-2xl transition hover:scale-[1.03]">
+              ${item.cover_url
+                ? `<img src="${escapeHTML(item.cover_url)}" alt="${escapeHTML(item.title)}" class="h-full w-full object-cover" onerror="this.parentElement.innerHTML=\`${coverFallbackHTML(item.title, item.type).replace(/`/g, '')}\`" />`
+                : coverFallbackHTML(item.title, item.type)}
+            </div>
+
+            <!-- รายละเอียด -->
+            <div class="relative z-10 flex-1 text-center sm:text-left space-y-3">
+              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 text-xs">
+                <span class="rounded-full bg-accent px-2.5 py-0.5 font-semibold text-white">อัปเดตใหม่</span>
+                <span class="rounded-full bg-white/10 px-2.5 py-0.5 text-gray-200">${escapeHTML(item.type)}</span>
+                ${item.latest_ep ? `<span class="rounded-full bg-white/10 px-2.5 py-0.5 font-semibold text-white">${escapeHTML(item.latest_ep)}</span>` : ''}
+                <span class="rounded-full border px-2.5 py-0.5 ${st.cls}">${escapeHTML(st.label)}</span>
+              </div>
+
+              <div>
+                <h2 class="text-xl sm:text-2xl font-bold text-white leading-snug">${escapeHTML(item.title)}</h2>
+                ${item.en_title ? `<p class="text-xs sm:text-sm text-gray-400 mt-0.5">${escapeHTML(item.en_title)}</p>` : ''}
+              </div>
+
+              ${item.synopsis ? `<p class="text-sm text-gray-300 line-clamp-3 max-w-2xl">${escapeHTML(item.synopsis)}</p>` : ''}
+
+              <div class="flex flex-wrap justify-center sm:justify-start gap-1.5">
+                ${item.genres.slice(0, 5).map(g => `<span class="rounded-md bg-white/5 px-2 py-0.5 text-xs text-gray-300">#${escapeHTML(g)}</span>`).join('')}
+              </div>
+
+              <div class="pt-1">
+                <button onclick="openModal('${escapeHTML(item.id)}')" class="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-accent/25 hover:bg-accentHover transition">
+                  ดูรายละเอียด & ช่องทางอ่าน →
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (heroItems.length > 1) {
+        controls.classList.remove('hidden');
+        updateSlideDisplay();
+        clearInterval(slideTimer);
+        slideTimer = setInterval(nextSlide, 6500);
+      }
+    }
+
+    function updateSlideDisplay() {
+      const slides = document.querySelectorAll('.hero-slide');
+      slides.forEach((el, idx) => {
+        el.classList.toggle('hidden', idx !== currentSlide);
+        el.classList.toggle('block', idx === currentSlide);
+      });
+      document.getElementById('hero-counter').textContent = `${currentSlide + 1} / ${heroItems.length}`;
+    }
+    function nextSlide() {
+      currentSlide = (currentSlide + 1) % heroItems.length;
+      updateSlideDisplay();
+    }
+    function prevSlide() {
+      currentSlide = (currentSlide - 1 + heroItems.length) % heroItems.length;
+      updateSlideDisplay();
+    }
+
+    // 2. แถบอัปเดตล่าสุด
+    function renderLatestStrip() {
+      const strip = document.getElementById('latest-strip');
+      const recent = allItems.slice(0, 12);
+
+      strip.innerHTML = recent.map(item => {
+        const rel = formatRelativeThaiDate(item.updated_at_date);
+        return `
+          <div onclick="openModal('${escapeHTML(item.id)}')" class="group w-36 sm:w-40 shrink-0 snap-start cursor-pointer">
+            <div class="relative aspect-[2/3] overflow-hidden rounded-xl border border-white/10 bg-card">
+              ${item.cover_url
+                ? `<img src="${escapeHTML(item.cover_url)}" alt="${escapeHTML(item.title)}" loading="lazy" class="h-full w-full object-cover transition duration-300 group-hover:scale-105" onerror="this.parentElement.innerHTML=\`${coverFallbackHTML(item.title, item.type).replace(/`/g, '')}\`" />`
+                : coverFallbackHTML(item.title, item.type)}
+              <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/60 to-transparent p-2.5 pt-8">
+                ${item.latest_ep ? `<span class="inline-block rounded-md bg-accent px-1.5 py-0.5 text-[11px] font-bold text-white">${escapeHTML(item.latest_ep)}</span>` : ''}
+                ${rel ? `<span class="ml-1 text-[10px] text-gray-300">${escapeHTML(rel)}</span>` : ''}
+              </div>
+              <span class="absolute left-2 top-2 rounded-md bg-black/70 px-1.5 py-0.5 text-[10px] text-gray-200 backdrop-blur-sm">${escapeHTML(item.type)}</span>
+            </div>
+            <h3 class="mt-2 text-xs sm:text-sm font-medium text-gray-100 group-hover:text-accentHover line-clamp-2 transition">${escapeHTML(item.title)}</h3>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 3. สร้างแท็บและปุ่มตัวกรองอัตโนมัติจากข้อมูลจริงในชีต
+    function renderFilterControls() {
+      // แท็บประเภทเรื่อง
+      const types = ['ทั้งหมด', ...new Set(allItems.map(i => i.type).filter(Boolean))];
+      const typeTabsEl = document.getElementById('type-tabs');
+      typeTabsEl.innerHTML = types.map(t => {
+        const count = t === 'ทั้งหมด' ? allItems.length : allItems.filter(i => i.type === t).length;
+        const active = !filters.onlyBookmarks && filters.type === t;
+        return `
+          <button
+            onclick="selectType('${escapeHTML(t)}')"
+            class="shrink-0 rounded-xl px-3.5 py-2 text-xs font-medium transition ${
+              active
+                ? 'bg-accent text-white shadow-md shadow-accent/25'
+                : 'border border-white/10 bg-surface text-gray-300 hover:bg-card hover:text-white'
+            }"
+          >
+            ${escapeHTML(t)} <span class="ml-1 opacity-75">${count}</span>
+          </button>
+        `;
+      }).join('');
+
+      // วันอัปเดต
+      document.getElementById('filter-days').innerHTML = WEEK_DAYS.map(day => {
+        const active = filters.day === day;
+        return `
+          <button onclick="selectDay('${day}')" class="rounded-lg px-2.5 py-1 text-xs transition ${
+            active ? 'bg-accent text-white' : 'bg-card text-gray-300 hover:bg-white/10'
+          }">${day}</button>
+        `;
+      }).join('');
+
+      // สถานะ
+      const statuses = ['ทุกสถานะ', ...new Set(allItems.map(i => i.status).filter(Boolean))];
+      document.getElementById('filter-statuses').innerHTML = statuses.map(st => {
+        const active = filters.status === st;
+        return `
+          <button onclick="selectStatus('${escapeHTML(st)}')" class="rounded-lg px-2.5 py-1 text-xs transition ${
+            active ? 'bg-accent text-white' : 'bg-card text-gray-300 hover:bg-white/10'
+          }">${escapeHTML(st)}</button>
+        `;
+      }).join('');
+
+      // แนวเรื่อง
+      const allGenres = [...new Set(allItems.flatMap(i => i.genres))].sort((a, b) => a.localeCompare(b, 'th'));
+      document.getElementById('filter-genres').innerHTML = allGenres.length
+        ? allGenres.map(g => {
+            const active = filters.genres.has(g);
+            return `
+              <button onclick="toggleGenre('${escapeHTML(g)}')" class="rounded-lg px-2.5 py-1 text-xs transition ${
+                active ? 'bg-accent text-white' : 'bg-card text-gray-300 hover:bg-white/10'
+              }">${escapeHTML(g)}</button>
+            `;
+          }).join('')
+        : '<span class="text-xs text-gray-500">ยังไม่มีข้อมูลแนวเรื่อง</span>';
+
+      // ตัวเลขบอกจำนวนตัวกรองที่เปิดใช้อยู่
+      const activeCount =
+        (filters.day !== 'ทุกวัน' ? 1 : 0) +
+        (filters.status !== 'ทุกสถานะ' ? 1 : 0) +
+        filters.genres.size;
+      const badge = document.getElementById('active-filter-badge');
+      badge.textContent = activeCount;
+      badge.classList.toggle('hidden', activeCount === 0);
+    }
+
+    // แสดงผลคลังเรื่องทั้งหมดตามเงื่อนไขตัวกรอง
+    function renderCatalog() {
+      const sortMode = document.getElementById('sort-select').value;
+      const q = filters.search.trim().toLowerCase();
+
+      let list = allItems.filter(item => {
+        if (filters.onlyBookmarks && !bookmarks.includes(item.id)) return false;
+        if (!filters.onlyBookmarks && filters.type !== 'ทั้งหมด' && item.type !== filters.type) return false;
+        if (filters.day !== 'ทุกวัน' && !item.update_day.includes(filters.day)) return false;
+        if (filters.status !== 'ทุกสถานะ' && item.status !== filters.status) return false;
+        if (filters.genres.size > 0) {
+          for (const g of filters.genres) {
+            if (!item.genres.includes(g)) return false;
+          }
+        }
+        if (q) {
+          const hay = `${item.title} ${item.en_title} ${item.genres.join(' ')}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (sortMode === 'title') {
+        list.sort((a, b) => a.title.localeCompare(b.title, 'th'));
+      } else {
+        list.sort((a, b) => (b.updated_at_ts - a.updated_at_ts) || (b.rowIndex - a.rowIndex));
+      }
+
+      document.getElementById('catalog-heading').textContent = filters.onlyBookmarks ? 'รายการที่บันทึกไว้' : 'คลังเรื่องทั้งหมด';
+      document.getElementById('filtered-count').textContent = `${list.length} เรื่อง`;
+
+      const grid = document.getElementById('catalog-grid');
+      const empty = document.getElementById('empty-state');
+
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = list.map(item => {
+        const st = getStatusStyle(item.status);
+        const isSaved = bookmarks.includes(item.id);
+        return `
+          <article class="group relative flex flex-col overflow-hidden rounded-xl border border-white/10 bg-card transition hover:-translate-y-1 hover:border-accent/50 hover:shadow-xl hover:shadow-black/40">
+            <div onclick="openModal('${escapeHTML(item.id)}')" class="relative aspect-[2/3] cursor-pointer overflow-hidden bg-surface">
+              ${item.cover_url
+                ? `<img src="${escapeHTML(item.cover_url)}" alt="${escapeHTML(item.title)}" loading="lazy" class="h-full w-full object-cover transition duration-300 group-hover:scale-105" onerror="this.parentElement.innerHTML=\`${coverFallbackHTML(item.title, item.type).replace(/`/g, '')}\`" />`
+                : coverFallbackHTML(item.title, item.type)}
+
+              <!-- ป้ายประเภท & สถานะ -->
+              <span class="absolute left-2 top-2 rounded-md bg-black/75 px-1.5 py-0.5 text-[10px] font-medium text-gray-200 backdrop-blur-sm">
+                ${escapeHTML(item.type)}
+              </span>
+
+              <!-- ปุ่มบันทึกรายการโปรด -->
+              <button
+                onclick="event.stopPropagation(); toggleBookmark('${escapeHTML(item.id)}')"
+                class="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/65 text-xs backdrop-blur-sm transition hover:scale-110 ${isSaved ? 'text-accent' : 'text-gray-300 hover:text-white'}"
+                title="${isSaved ? 'เอาออกจากรายการของฉัน' : 'บันทึกไว้ดูทีหลัง'}"
+              >
+                ${isSaved ? '★' : '☆'}
+              </button>
+
+              <!-- เลขตอนล่าสุด -->
+              <div class="absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-black/95 via-black/50 to-transparent p-2.5 pt-8">
+                ${item.latest_ep ? `<span class="rounded-md bg-accent px-1.5 py-0.5 text-[11px] font-bold text-white">${escapeHTML(item.latest_ep)}</span>` : '<span></span>'}
+                <span class="rounded-md border px-1.5 py-0.5 text-[10px] backdrop-blur-sm ${st.cls}">${escapeHTML(st.label)}</span>
+              </div>
+            </div>
+
+            <div onclick="openModal('${escapeHTML(item.id)}')" class="flex flex-1 cursor-pointer flex-col justify-between p-3">
+              <div>
+                <h3 class="text-sm font-semibold text-gray-100 group-hover:text-accentHover line-clamp-2 leading-snug transition">
+                  ${escapeHTML(item.title)}
+                </h3>
+                ${item.en_title ? `<p class="mt-0.5 text-[11px] text-gray-500 truncate">${escapeHTML(item.en_title)}</p>` : ''}
+              </div>
+              <div class="mt-2 flex items-center justify-between text-[11px] text-gray-400">
+                <span class="truncate">${item.genres.slice(0, 2).join(' · ') || '-'}</span>
+                ${item.update_day ? `<span class="ml-1 shrink-0 text-gray-500">อ.${escapeHTML(item.update_day)}</span>` : ''}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // เปิด Popup รายละเอียดเรื่อง + ปุ่มช่องทางอ่าน
+    function openModal(id) {
+      const item = allItems.find(i => i.id === id);
+      if (!item) return;
+
+      const st = getStatusStyle(item.status);
+      const isSaved = bookmarks.includes(item.id);
+      const rel = formatRelativeThaiDate(item.updated_at_date);
+
+      const linksHTML = item.read_links.length
+        ? item.read_links.map(link => `
+            <a
+              href="${escapeHTML(link.url)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center justify-between rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-white shadow-md shadow-accent/20 hover:bg-accentHover transition"
+            >
+              <span>📖 อ่านที่ ${escapeHTML(link.label)}</span>
+              <span>↗</span>
+            </a>
+          `).join('')
+        : `<p class="rounded-xl border border-white/10 bg-base/60 p-3 text-center text-xs text-gray-400">ยังไม่ได้เพิ่มลิงก์ช่องทางอ่านสำหรับเรื่องนี้</p>`;
+
+      document.getElementById('modal-body').innerHTML = `
+        <div class="flex flex-col sm:flex-row gap-5">
+          <div class="mx-auto sm:mx-0 h-64 w-44 shrink-0 overflow-hidden rounded-xl border border-white/15 bg-card shadow-lg">
+            ${item.cover_url
+              ? `<img src="${escapeHTML(item.cover_url)}" alt="${escapeHTML(item.title)}" class="h-full w-full object-cover" onerror="this.parentElement.innerHTML=\`${coverFallbackHTML(item.title, item.type).replace(/`/g, '')}\`" />`
+              : coverFallbackHTML(item.title, item.type)}
+          </div>
+
+          <div class="flex-1 space-y-3">
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <span class="rounded-full bg-white/10 px-2.5 py-0.5 text-gray-200">${escapeHTML(item.type)}</span>
+              <span class="rounded-full border px-2.5 py-0.5 ${st.cls}">${escapeHTML(st.label)}</span>
+              ${item.latest_ep ? `<span class="rounded-full bg-accent/20 border border-accent/40 px-2.5 py-0.5 font-semibold text-accentHover">${escapeHTML(item.latest_ep)}</span>` : ''}
+            </div>
+
+            <div>
+              <h3 class="text-xl font-bold text-white leading-snug">${escapeHTML(item.title)}</h3>
+              ${item.en_title ? `<p class="text-sm text-gray-400 mt-0.5">${escapeHTML(item.en_title)}</p>` : ''}
+            </div>
+
+            <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-400">
+              ${item.update_day ? `<span>🗓 อัปเดต: <strong class="text-gray-200">${escapeHTML(item.update_day)}</strong></span>` : ''}
+              ${rel ? `<span>🕒 ล่าสุด: <strong class="text-gray-200">${escapeHTML(rel)}</strong></span>` : ''}
+            </div>
+
+            ${item.genres.length ? `
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                ${item.genres.map(g => `<span class="rounded-md bg-white/5 border border-white/10 px-2 py-0.5 text-xs text-gray-300">#${escapeHTML(g)}</span>`).join('')}
+              </div>
+            ` : ''}
+
+            <button
+              onclick="toggleBookmark('${escapeHTML(item.id)}', true)"
+              class="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-card px-3.5 py-2 text-xs font-medium text-gray-200 hover:border-accent transition"
+            >
+              <span>${isSaved ? '★ บันทึกในรายการของฉันแล้ว' : '☆ บันทึกลงรายการของฉัน'}</span>
+            </button>
+          </div>
+        </div>
+
+        ${item.synopsis ? `
+          <div class="mt-5 border-t border-white/10 pt-4">
+            <h4 class="mb-1.5 text-xs font-semibold uppercase tracking-wider text-gray-400">เรื่องย่อ</h4>
+            <p class="whitespace-pre-line text-sm leading-relaxed text-gray-300">${escapeHTML(item.synopsis)}</p>
+          </div>
+        ` : ''}
+
+        <div class="mt-5 border-t border-white/10 pt-4">
+          <h4 class="mb-2.5 text-xs font-semibold uppercase tracking-wider text-gray-400">ช่องทางอ่าน</h4>
+          <div class="grid gap-2 sm:grid-cols-2">
+            ${linksHTML}
+          </div>
+        </div>
+      `;
+
+      const modal = document.getElementById('detail-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('detail-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    // ฟังก์ชันควบคุมตัวกรองและปุ่มต่างๆ
+    function selectType(type) {
+      filters.onlyBookmarks = false;
+      filters.type = type;
+      updateBookmarkBtnStyle();
+      renderFilterControls();
+      renderCatalog();
+    }
+    function selectDay(day) {
+      filters.day = day;
+      renderFilterControls();
+      renderCatalog();
+    }
+    function selectStatus(status) {
+      filters.status = status;
+      renderFilterControls();
+      renderCatalog();
+    }
+    function toggleGenre(genre) {
+      if (filters.genres.has(genre)) filters.genres.delete(genre);
+      else filters.genres.add(genre);
+      renderFilterControls();
+      renderCatalog();
+    }
+    function toggleFilterPanel() {
+      document.getElementById('filter-panel').classList.toggle('hidden');
+    }
+    function resetAllFilters() {
+      filters.search = '';
+      filters.type = 'ทั้งหมด';
+      filters.day = 'ทุกวัน';
+      filters.status = 'ทุกสถานะ';
+      filters.genres.clear();
+      filters.onlyBookmarks = false;
+      document.getElementById('search-input').value = '';
+      document.getElementById('clear-search').classList.add('hidden');
+      updateBookmarkBtnStyle();
+      renderFilterControls();
+      renderCatalog();
+    }
+
+    // สุ่มเรื่อง
+    function openRandomItem() {
+      if (allItems.length === 0) return;
+      const random = allItems[Math.floor(Math.random() * allItems.length)];
+      openModal(random.id);
+    }
+
+    // ระบบบันทึกรายการโปรด (เก็บไว้ในเครื่องคนอ่าน)
+    function toggleBookmark(id, refreshModal = false) {
+      if (bookmarks.includes(id)) bookmarks = bookmarks.filter(x => x !== id);
+      else bookmarks.push(id);
+      localStorage.setItem('manga_bookmarks_v1', JSON.stringify(bookmarks));
+      updateBookmarkCount();
+      renderCatalog();
+      if (refreshModal) openModal(id);
+    }
+    function updateBookmarkCount() {
+      document.getElementById('bookmark-count').textContent = bookmarks.length;
+    }
+    function toggleBookmarkView() {
+      filters.onlyBookmarks = !filters.onlyBookmarks;
+      updateBookmarkBtnStyle();
+      renderFilterControls();
+      renderCatalog();
+      document.getElementById('catalog-section').scrollIntoView({ behavior: 'smooth' });
+    }
+    function updateBookmarkBtnStyle() {
+      const btn = document.getElementById('btn-bookmark-view');
+      btn.classList.toggle('border-accent', filters.onlyBookmarks);
+      btn.classList.toggle('bg-accent/20', filters.onlyBookmarks);
+    }
+
+    // ตั้งค่าชื่อเว็บ & Event Listener ตอนเปิดหน้า
+    document.title = CONFIG.SITE_NAME;
+    document.getElementById('site-name').textContent = CONFIG.SITE_NAME;
+    document.getElementById('site-tagline').textContent = CONFIG.SITE_TAGLINE;
+    document.getElementById('site-logo-badge').textContent = CONFIG.SITE_LOGO_LETTER;
+    document.getElementById('footer-text').textContent = `© ${new Date().getFullYear()} ${CONFIG.SITE_NAME} · รวมรายการแปลและช่องทางอ่าน`;
+
+    const searchInput = document.getElementById('search-input');
+    const clearSearchBtn = document.getElementById('clear-search');
+    searchInput.addEventListener('input', (e) => {
+      filters.search = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', !filters.search);
+      renderCatalog();
+    });
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      filters.search = '';
+      clearSearchBtn.classList.add('hidden');
+      renderCatalog();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    // เริ่มโหลดข้อมูลทันที
+    loadData();
+  </script>
+</body>
+</html>
