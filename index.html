@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>คลังแปลไทย</title>
+  <title>เอลล่าบ้าแปล</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -20,7 +20,8 @@
           },
           colors: {
             ink: '#3e2752',
-            inkSoft: '#7b6491',
+            inkDark: '#261635',
+            inkSoft: '#6d5783',
             pinkDeep: '#db2777',
           },
         },
@@ -60,9 +61,6 @@
     .btn-pastel:hover {
       background: linear-gradient(135deg, #ec4899 0%, #a855f7 100%);
     }
-    .badge-logo {
-      background: linear-gradient(135deg, #f9a8d4 0%, #fde047 52%, #c084fc 100%);
-    }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-pink-200 selection:text-ink">
@@ -71,18 +69,13 @@
   <header class="sticky top-0 z-40 border-b border-pink-200/70 bg-white/85 backdrop-blur-md shadow-sm shadow-purple-100/50">
     <div class="mx-auto max-w-7xl px-4 py-3.5 sm:px-6">
       <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <button type="button" id="brand-reset-btn" class="flex items-center gap-3 text-left group">
-          <div id="site-logo-badge" class="badge-logo flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-2 border-white text-lg font-bold text-ink shadow-md shadow-pink-200/70">
-            M
-          </div>
-          <div>
-            <h1 id="site-name" class="text-lg font-bold tracking-wide text-ink group-hover:text-pinkDeep transition">
-              คลังแปลไทย
-            </h1>
-            <p id="site-tagline" class="text-xs text-inkSoft">
-              มังงะ มังฮวา และนิยายแปลไทย · รวมทุกช่องทางอ่าน
-            </p>
-          </div>
+        <button type="button" id="brand-reset-btn" class="text-left group">
+          <h1 id="site-name" class="text-xl sm:text-2xl font-bold tracking-wide text-ink group-hover:text-pinkDeep transition">
+            เอลล่าบ้าแปล
+          </h1>
+          <p id="site-tagline" class="text-xs text-inkSoft">
+            มังงะ มังฮวา และนิยายแปลไทย · รวมทุกช่องทางอ่าน
+          </p>
         </button>
 
         <div class="flex items-center gap-2 md:w-full md:max-w-lg md:justify-end">
@@ -151,13 +144,17 @@
     <!-- เนื้อหาหลัก -->
     <div id="main-content" class="hidden space-y-10">
 
-      <!-- ส่วนที่ 1: อัปเดตล่าสุดเพียง 1 เรื่อง (ไม่สลับสไลด์) -->
+      <!-- ส่วนที่ 1: อัปเดตล่าสุดเพียง 1 เรื่อง (สีเหลืองพาสเทลล้วนทั้งกล่อง) -->
       <section id="latest-featured-section" class="space-y-3">
         <div class="flex items-center gap-2.5">
           <span class="h-6 w-2 rounded-full bg-gradient-to-b from-pink-400 via-yellow-300 to-purple-400"></span>
           <h2 class="text-lg font-bold text-ink">อัปเดตล่าสุด</h2>
         </div>
-        <div id="latest-featured-card" class="relative overflow-hidden rounded-3xl border-2 border-white bg-white/90 shadow-xl shadow-purple-200/40"></div>
+        <div
+          id="latest-featured-card"
+          style="background-color: #fefce8;"
+          class="relative overflow-hidden rounded-3xl border-2 border-yellow-200/80 shadow-xl shadow-yellow-200/40"
+        ></div>
       </section>
 
       <!-- ส่วนที่ 2: เมนูสถานะ + คลังเรื่องทั้งหมด -->
@@ -187,7 +184,7 @@
                 <svg class="h-4 w-4 text-pink-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
                 </svg>
-                <span>กรองแนว / วันลง</span>
+                <span>กรองแนว / ประเภท</span>
                 <span id="extra-filter-badge" class="hidden rounded-full bg-pink-500 px-1.5 py-0.5 text-[10px] leading-none text-white">0</span>
               </button>
             </div>
@@ -246,27 +243,33 @@
     <p id="footer-text"></p>
   </footer>
 
-  <!-- หน้าต่างรายละเอียดเรื่อง (Modal) -->
-  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-purple-950/35 p-4 backdrop-blur-sm">
-    <div class="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border-2 border-white bg-gradient-to-br from-white via-pink-50/40 to-purple-50/60 shadow-2xl shadow-purple-900/20">
+  <!-- หน้าต่างรายละเอียดเรื่อง (Modal พื้นหลังทึบ 100% อ่านง่าย) -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-purple-950/55 p-4 backdrop-blur-sm">
+    <div
+      style="background: linear-gradient(155deg, #ffffff 0%, #fff7fb 55%, #f8f3ff 100%);"
+      class="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border-2 border-pink-100 shadow-2xl shadow-purple-950/30"
+    >
       <button
         type="button"
         id="close-modal-btn"
-        class="sticky float-right right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white text-ink shadow-md hover:bg-pink-400 hover:text-white transition"
+        class="sticky float-right right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-purple-100 bg-white text-ink shadow-md hover:bg-pink-400 hover:text-white transition"
         aria-label="ปิด"
       >
         ✕
       </button>
-      <div id="modal-body" class="p-5 sm:p-6"></div>
+      <div id="modal-body" class="p-5 sm:p-7"></div>
     </div>
   </div>
 
   <script>
+    // =========================================================================
+    // ตั้งค่าเว็บของคุณตรงนี้ (แก้ไขชื่อเว็บ / คำโปรยได้ตามใจชอบ)
+    // =========================================================================
     const CONFIG = {
-      SITE_NAME: 'คลังแปลไทย',
-      SITE_LOGO_LETTER: 'M',
+      SITE_NAME: 'เอลล่าบ้าแปล',
       SITE_TAGLINE: 'มังงะ มังฮวา และนิยายแปลไทย · รวมทุกช่องทางอ่าน',
-      CSV_URL: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS8jiQyqU5NNYaPQ2T2yDnrisUl6T8133i5gZspE9YAXRyyHsf5IsQtNhDMLs9XrztG7KSxjgWt_ugJ/pub?gid=0&single=true&output=csv',
+      SHEET_ID: '1LZWRPikOnSk9OKWbv_7Nq2HW181b3h_JXi38htx348A',
+      CSV_FALLBACK_URL: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS8jiQyqU5NNYaPQ2T2yDnrisUl6T8133i5gZspE9YAXRyyHsf5IsQtNhDMLs9XrztG7KSxjgWt_ugJ/pub?gid=0&single=true&output=csv',
     };
 
     const WEEK_DAYS = ['ทุกวัน', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์', 'อาทิตย์'];
@@ -281,7 +284,7 @@
     let allItems = [];
     let bookmarks = [];
     try {
-      bookmarks = JSON.parse(localStorage.getItem('pastel_manga_bookmarks_v3') || '[]');
+      bookmarks = JSON.parse(localStorage.getItem('pastel_manga_bookmarks_v4') || '[]');
       if (!Array.isArray(bookmarks)) bookmarks = [];
     } catch {
       bookmarks = [];
@@ -364,4 +367,862 @@
         lower === 'จบ' ||
         lower.includes('complete') ||
         lower === 'end'
-      )
+      ) {
+        return {
+          key: 'completed',
+          label: s,
+          badgeClass: 'bg-purple-100 text-purple-700 border-purple-200',
+        };
+      }
+      return {
+        key: 'ongoing',
+        label: s,
+        badgeClass: 'bg-pink-100 text-pink-700 border-pink-200',
+      };
+    }
+
+    function parseReadLinks(raw) {
+      const text = cleanText(raw);
+      if (!text) return [];
+      const entries = text.split(/,|\n/).map(s => s.trim()).filter(Boolean);
+      const links = [];
+
+      for (const entry of entries) {
+        let label = '';
+        let url = '';
+        if (entry.includes('|')) {
+          const parts = entry.split('|');
+          label = parts[0].trim();
+          url = parts.slice(1).join('|').trim();
+        } else {
+          url = entry;
+        }
+
+        if (url && !/^https?:\/\//i.test(url) && /^www\./i.test(url)) {
+          url = 'https://' + url;
+        }
+        if (!/^https?:\/\//i.test(url)) continue;
+
+        if (!label) {
+          try {
+            const host = new URL(url).hostname.replace(/^www\./, '');
+            if (host.includes('readtoon')) label = 'ReadToon';
+            else if (host.includes('kairew')) label = 'Kairew';
+            else if (host.includes('facebook')) label = 'Facebook';
+            else if (host.includes('readawrite')) label = 'ReadAWrite';
+            else if (host.includes('dek-d')) label = 'Dek-D';
+            else if (host.includes('webtoons')) label = 'WEBTOON';
+            else if (host.includes('kakaowebtoon')) label = 'Kakao Webtoon';
+            else if (host.includes('mebmarket')) label = 'MEB';
+            else label = host;
+          } catch {
+            label = 'ไปหน้าอ่าน';
+          }
+        }
+        links.push({ label, url });
+      }
+      return links;
+    }
+
+    function parseDateValue(raw) {
+      const s = cleanText(raw);
+      if (!s) return null;
+      let d = null;
+
+      const iso = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (iso) {
+        let year = parseInt(iso[1], 10);
+        if (year > 2400) year -= 543;
+        d = new Date(year, parseInt(iso[2], 10) - 1, parseInt(iso[3], 10));
+      } else {
+        const dmy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+        if (dmy) {
+          let year = parseInt(dmy[3], 10);
+          if (year > 2400) year -= 543;
+          d = new Date(year, parseInt(dmy[2], 10) - 1, parseInt(dmy[1], 10));
+        } else {
+          const parsed = new Date(s);
+          if (!isNaN(parsed)) d = parsed;
+        }
+      }
+      return d && !isNaN(d) ? d : null;
+    }
+
+    function formatRelativeThaiDate(dateObj) {
+      if (!dateObj) return '';
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const target = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      const diffDays = Math.round((today - target) / (1000 * 60 * 60 * 24));
+
+      if (diffDays <= 0) return 'วันนี้';
+      if (diffDays === 1) return 'เมื่อวาน';
+      if (diffDays < 30) return diffDays + ' วันที่แล้ว';
+      return dateObj.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' });
+    }
+
+    // ================= ระบบดึงข้อมูลแบบ JSONP (ไม่ติด CORS) =================
+    function getGvizCellValue(cell) {
+      if (!cell) return '';
+      if (cell.f !== undefined && cell.f !== null && String(cell.f).trim() !== '') {
+        return String(cell.f);
+      }
+      if (cell.v === undefined || cell.v === null) return '';
+      if (typeof cell.v === 'string') {
+        const dm = cell.v.match(/^Date\((\d+),(\d+),(\d+)/);
+        if (dm) {
+          const y = parseInt(dm[1], 10);
+          const m = parseInt(dm[2], 10) + 1;
+          const d = parseInt(dm[3], 10);
+          return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+        }
+        return cell.v;
+      }
+      return String(cell.v);
+    }
+
+    function gvizTableToRecords(table) {
+      if (!table || !Array.isArray(table.cols) || !Array.isArray(table.rows)) return [];
+      let headers = table.cols.map(c => (c && c.label ? String(c.label).trim().toLowerCase() : ''));
+      let startRow = 0;
+
+      const hasKnownHeader = headers.some(h => h === 'title' || h === 'ชื่อเรื่อง');
+      if (!hasKnownHeader && table.rows.length > 0 && table.rows[0] && Array.isArray(table.rows[0].c)) {
+        const firstRowVals = table.rows[0].c.map(cell => getGvizCellValue(cell).trim().toLowerCase());
+        if (firstRowVals.some(h => h === 'title' || h === 'ชื่อเรื่อง')) {
+          headers = firstRowVals;
+          startRow = 1;
+        }
+      }
+
+      const records = [];
+      for (let r = startRow; r < table.rows.length; r++) {
+        const rowObj = table.rows[r];
+        if (!rowObj || !Array.isArray(rowObj.c)) continue;
+        const rec = {};
+        let hasAny = false;
+        headers.forEach((h, idx) => {
+          if (!h) return;
+          const val = getGvizCellValue(rowObj.c[idx]);
+          if (val && val.trim()) hasAny = true;
+          rec[h] = val;
+        });
+        if (hasAny) records.push(rec);
+      }
+      return records;
+    }
+
+    function fetchViaJSONP(sheetId) {
+      return new Promise((resolve, reject) => {
+        const cbName = '__gsheet_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const script = document.createElement('script');
+        let done = false;
+
+        const cleanup = () => {
+          try { delete window[cbName]; } catch { window[cbName] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        };
+
+        const timer = setTimeout(() => {
+          if (done) return;
+          done = true;
+          cleanup();
+          reject(new Error('หมดเวลาเชื่อมต่อ Google Sheets (กรุณาเช็กว่าตั้งค่าแชร์เป็น "ทุกคนที่มีลิงก์" แล้ว)'));
+        }, 9000);
+
+        window[cbName] = (res) => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          cleanup();
+          if (!res || res.status === 'error') {
+            reject(new Error('Google Sheets ไม่อนุญาตให้เข้าถึง กรุณาตั้งค่าแชร์เป็น "ทุกคนที่มีลิงก์" (ผู้มีสิทธิ์อ่าน)'));
+            return;
+          }
+          resolve(gvizTableToRecords(res.table));
+        };
+
+        script.onerror = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          cleanup();
+          reject(new Error('ไม่สามารถดึงข้อมูลแบบ JSONP ได้ กรุณาเช็กสิทธิ์แชร์ไฟล์ Google Sheets'));
+        };
+
+        script.src = 'https://docs.google.com/spreadsheets/d/' + sheetId + '/gviz/tq?headers=1&tqx=responseHandler:' + cbName + '&_=' + Date.now();
+        document.head.appendChild(script);
+      });
+    }
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            field += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            row.push(field);
+            field = '';
+          } else if (ch === '\r' && next === '\n') {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = '';
+            i++;
+          } else if (ch === '\n' || ch === '\r') {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = '';
+          } else {
+            field += ch;
+          }
+        }
+      }
+      if (field.length > 0 || row.length > 0) {
+        row.push(field);
+        rows.push(row);
+      }
+      if (rows.length < 2) return [];
+      const headers = rows[0].map(h => h.replace(/^\uFEFF/, '').trim().toLowerCase());
+      const records = [];
+      for (let r = 1; r < rows.length; r++) {
+        const cols = rows[r];
+        if (cols.every(c => !c || !c.trim())) continue;
+        const obj = {};
+        headers.forEach((h, idx) => {
+          if (h) obj[h] = cols[idx] !== undefined ? cols[idx] : '';
+        });
+        records.push(obj);
+      }
+      return records;
+    }
+
+    async function fetchSheetRecords() {
+      try {
+        const rows = await fetchViaJSONP(CONFIG.SHEET_ID);
+        if (rows && rows.length > 0) return rows;
+      } catch (jsonpErr) {
+        if (!CONFIG.CSV_FALLBACK_URL) throw jsonpErr;
+        try {
+          const res = await fetch(CONFIG.CSV_FALLBACK_URL);
+          if (!res.ok) throw jsonpErr;
+          const text = await res.text();
+          const csvRows = parseCSV(text);
+          if (csvRows.length > 0) return csvRows;
+        } catch {
+          throw jsonpErr;
+        }
+      }
+      return [];
+    }
+
+    function createCoverFallbackHTML(item) {
+      const typeBadge = item.type
+        ? '<span class="mb-2 rounded-full bg-white/85 px-2.5 py-0.5 text-[10px] font-semibold text-purple-700 shadow-sm">' + escapeHTML(item.type) + '</span>'
+        : '';
+      return (
+        '<div class="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-pink-100 via-yellow-50 to-purple-100 p-4 text-center">' +
+          typeBadge +
+          '<span class="text-xs font-semibold text-ink clamp-3">' + escapeHTML(item.title) + '</span>' +
+        '</div>'
+      );
+    }
+
+    function renderCoverHTML(item, imgClass) {
+      if (!item.cover_url) {
+        return createCoverFallbackHTML(item);
+      }
+      return (
+        '<img src="' + escapeHTML(item.cover_url) + '"' +
+        ' alt="' + escapeHTML(item.title) + '"' +
+        ' data-cover-idx="' + item.idx + '"' +
+        ' loading="lazy"' +
+        ' class="h-full w-full object-cover ' + (imgClass || '') + '" />'
+      );
+    }
+
+    function attachImageFallbackHandlers(rootEl) {
+      const imgs = rootEl.querySelectorAll('img[data-cover-idx]');
+      imgs.forEach(img => {
+        img.addEventListener('error', () => {
+          const idx = parseInt(img.dataset.coverIdx, 10);
+          const item = allItems[idx];
+          if (item && img.parentElement) {
+            img.parentElement.innerHTML = createCoverFallbackHTML(item);
+          }
+        });
+      });
+    }
+
+    async function loadData() {
+      document.getElementById('loading-state').classList.remove('hidden');
+      document.getElementById('error-state').classList.add('hidden');
+      document.getElementById('main-content').classList.add('hidden');
+
+      try {
+        const rows = await fetchSheetRecords();
+
+        const rawItems = rows
+          .map((row, rowIndex) => {
+            const title = cleanText(row.title || row['ชื่อเรื่อง']);
+            if (!title) return null;
+
+            const genresRaw = cleanText(row.genres || row.genre || row['แนวเรื่อง']);
+            const genres = genresRaw
+              ? genresRaw.split(/,|\/|·/).map(g => cleanText(g)).filter(Boolean)
+              : [];
+
+            const dateObj = parseDateValue(row.updated_at || row['วันที่อัปเดต']);
+            const statusInfo = classifyStatus(row.status || row['สถานะ']);
+
+            return {
+              key: title,
+              title: title,
+              en_title: cleanText(row.en_title || row['ชื่ออังกฤษ']),
+              type: cleanText(row.type || row['ประเภท']),
+              statusKey: statusInfo.key,
+              statusLabel: statusInfo.label,
+              statusClass: statusInfo.badgeClass,
+              latest_ep: formatEpisodeLabel(row.latest_ep || row.ep || row['ตอนล่าสุด']),
+              update_day: cleanText(row.update_day || row['วันอัปเดต']),
+              genres: genres,
+              synopsis: cleanText(row.synopsis || row['เรื่องย่อ']).replace(/\n{3,}/g, '\n\n'),
+              cover_url: normalizeImageUrl(row.cover_url || row.cover || row['รูปปก']),
+              read_links: parseReadLinks(row.read_links || row.links || row['ลิงก์อ่าน']),
+              updated_at_date: dateObj,
+              updated_at_ts: dateObj ? dateObj.getTime() : 0,
+              rowIndex: rowIndex,
+            };
+          })
+          .filter(Boolean);
+
+        rawItems.sort((a, b) => (b.updated_at_ts - a.updated_at_ts) || (b.rowIndex - a.rowIndex));
+        allItems = rawItems.map((item, idx) => ({ ...item, idx }));
+
+        if (allItems.length === 0) {
+          throw new Error('ยังไม่พบข้อมูลเรื่องใน Google Sheets หรือหัวคอลัมน์แถวที่ 1 ไม่ตรง');
+        }
+
+        initUI();
+        document.getElementById('loading-state').classList.add('hidden');
+        document.getElementById('main-content').classList.remove('hidden');
+      } catch (err) {
+        document.getElementById('loading-state').classList.add('hidden');
+        document.getElementById('error-state').classList.remove('hidden');
+        document.getElementById('error-detail').textContent = err.message || 'กรุณาตรวจสอบสิทธิ์การแชร์ Google Sheets แล้วลองใหม่อีกครั้ง';
+      }
+    }
+
+    function initUI() {
+      updateBookmarkCount();
+      renderLatestFeatured();
+      renderStatusTabs();
+      renderExtraFilters();
+      renderCatalog();
+    }
+
+    // ส่วนที่ 1: แสดงเรื่องอัปเดตล่าสุดเพียง 1 เรื่อง (พื้นหลังสีเหลืองพาสเทลล้วน)
+    function renderLatestFeatured() {
+      const container = document.getElementById('latest-featured-card');
+      const item = allItems[0];
+      if (!item) {
+        document.getElementById('latest-featured-section').classList.add('hidden');
+        return;
+      }
+
+      const relDate = formatRelativeThaiDate(item.updated_at_date);
+      const enTitleHTML = item.en_title
+        ? '<p class="mt-0.5 text-xs sm:text-sm text-inkSoft">' + escapeHTML(item.en_title) + '</p>'
+        : '';
+      const synopsisHTML = item.synopsis
+        ? '<p class="text-sm leading-relaxed text-inkDark clamp-3 max-w-2xl">' + escapeHTML(item.synopsis) + '</p>'
+        : '';
+      const genresHTML = item.genres.length
+        ? '<div class="flex flex-wrap justify-center sm:justify-start gap-1.5">' +
+            item.genres.slice(0, 6).map(g =>
+              '<span class="rounded-full border border-purple-100 bg-white px-2.5 py-0.5 text-xs text-purple-700">#' + escapeHTML(g) + '</span>'
+            ).join('') +
+          '</div>'
+        : '';
+      const metaParts = [];
+      if (item.update_day) metaParts.push('🗓 อัปเดตทุกวัน' + escapeHTML(item.update_day));
+      if (relDate) metaParts.push('🕒 ' + escapeHTML(relDate));
+      const metaHTML = metaParts.length
+        ? '<div class="flex flex-wrap justify-center sm:justify-start gap-x-4 gap-y-1 text-xs text-inkSoft">' + metaParts.map(m => '<span>' + m + '</span>').join('') + '</div>'
+        : '';
+
+      container.innerHTML =
+        '<div class="relative z-10 flex flex-col items-center gap-6 p-5 sm:flex-row sm:p-8">' +
+          '<button type="button" data-open-idx="' + item.idx + '" class="h-56 w-40 shrink-0 overflow-hidden rounded-2xl border-4 border-white bg-white shadow-xl shadow-yellow-300/40 transition hover:scale-[1.03] sm:h-64 sm:w-44">' +
+            renderCoverHTML(item, '') +
+          '</button>' +
+          '<div class="flex-1 space-y-3 text-center sm:text-left">' +
+            '<div class="flex flex-wrap items-center justify-center gap-2 text-xs sm:justify-start">' +
+              '<span class="rounded-full border border-yellow-300 bg-yellow-200 px-3 py-0.5 font-bold text-amber-900">✨ ล่าสุด</span>' +
+              (item.type ? '<span class="rounded-full border border-purple-200 bg-white px-2.5 py-0.5 font-medium text-purple-700">' + escapeHTML(item.type) + '</span>' : '') +
+              (item.latest_ep ? '<span class="btn-pastel rounded-full px-3 py-0.5 font-bold text-white shadow-sm">' + escapeHTML(item.latest_ep) + '</span>' : '') +
+              '<span class="rounded-full border px-2.5 py-0.5 font-medium ' + item.statusClass + '">' + escapeHTML(item.statusLabel) + '</span>' +
+            '</div>' +
+            '<div>' +
+              '<h3 class="text-xl font-bold leading-snug text-inkDark sm:text-2xl">' + escapeHTML(item.title) + '</h3>' +
+              enTitleHTML +
+            '</div>' +
+            metaHTML +
+            synopsisHTML +
+            genresHTML +
+            '<div class="flex flex-wrap items-center justify-center gap-2 pt-1 sm:justify-start">' +
+              '<button type="button" data-open-idx="' + item.idx + '" class="btn-pastel inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-pink-300/50 transition hover:scale-[1.02]">' +
+                'ดูรายละเอียด & ช่องทางอ่าน →' +
+              '</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+
+      attachImageFallbackHandlers(container);
+    }
+
+    function renderStatusTabs() {
+      const container = document.getElementById('status-tabs');
+      const counts = {
+        all: allItems.length,
+        ongoing: allItems.filter(i => i.statusKey === 'ongoing').length,
+        season: allItems.filter(i => i.statusKey === 'season').length,
+        completed: allItems.filter(i => i.statusKey === 'completed').length,
+      };
+
+      const activeStyles = {
+        all: 'btn-pastel text-white shadow-md shadow-pink-200 border-transparent',
+        ongoing: 'bg-pink-400 text-white shadow-md shadow-pink-200 border-transparent',
+        season: 'bg-yellow-300 text-amber-950 shadow-md shadow-yellow-200 border-yellow-400',
+        completed: 'bg-purple-400 text-white shadow-md shadow-purple-200 border-transparent',
+      };
+
+      const inactiveStyles = {
+        all: 'bg-white text-ink border-purple-200/80 hover:bg-pink-50',
+        ongoing: 'bg-pink-50/80 text-pink-700 border-pink-200/80 hover:bg-pink-100',
+        season: 'bg-yellow-50/90 text-amber-800 border-yellow-200 hover:bg-yellow-100',
+        completed: 'bg-purple-50/80 text-purple-700 border-purple-200/80 hover:bg-purple-100',
+      };
+
+      container.innerHTML = STATUS_TABS.map(tab => {
+        const isActive = !filters.onlyBookmarks && filters.statusKey === tab.key;
+        const cls = isActive ? activeStyles[tab.key] : inactiveStyles[tab.key];
+        const countBadgeClass = isActive ? 'bg-white/30 text-current' : 'bg-white/90 text-current';
+        return (
+          '<button type="button" data-status-key="' + tab.key + '" class="flex shrink-0 items-center gap-2 rounded-2xl border px-4 py-2 text-xs sm:text-sm font-semibold transition ' + cls + '">' +
+            '<span>' + tab.label + '</span>' +
+            '<span class="rounded-full px-2 py-0.5 text-[11px] font-bold ' + countBadgeClass + '">' + counts[tab.key] + '</span>' +
+          '</button>'
+        );
+      }).join('');
+    }
+
+    function renderExtraFilters() {
+      const types = [...new Set(allItems.map(i => i.type).filter(Boolean))];
+      const typesWrap = document.getElementById('filter-types-wrap');
+      if (types.length > 1) {
+        typesWrap.classList.remove('hidden');
+        const allTypes = ['ทั้งหมด', ...types];
+        document.getElementById('filter-types').innerHTML = allTypes.map(t => {
+          const active = filters.type === t;
+          return (
+            '<button type="button" data-filter-type="' + escapeHTML(t) + '" class="rounded-xl px-3 py-1.5 text-xs font-medium transition ' +
+              (active ? 'bg-pink-400 text-white shadow-sm' : 'bg-pink-50 text-inkSoft hover:bg-pink-100') +
+            '">' + escapeHTML(t) + '</button>'
+          );
+        }).join('');
+      } else {
+        typesWrap.classList.add('hidden');
+      }
+
+      const hasDays = allItems.some(i => Boolean(i.update_day));
+      const daysWrap = document.getElementById('filter-days-wrap');
+      if (hasDays) {
+        daysWrap.classList.remove('hidden');
+        document.getElementById('filter-days').innerHTML = WEEK_DAYS.map(day => {
+          const active = filters.day === day;
+          return (
+            '<button type="button" data-filter-day="' + day + '" class="rounded-xl px-3 py-1.5 text-xs font-medium transition ' +
+              (active ? 'bg-yellow-300 text-amber-950 font-semibold shadow-sm' : 'bg-yellow-50 text-inkSoft hover:bg-yellow-100') +
+            '">' + day + '</button>'
+          );
+        }).join('');
+      } else {
+        daysWrap.classList.add('hidden');
+      }
+
+      const allGenres = [...new Set(allItems.flatMap(i => i.genres))].sort((a, b) => a.localeCompare(b, 'th'));
+      const genresWrap = document.getElementById('filter-genres-wrap');
+      if (allGenres.length > 0) {
+        genresWrap.classList.remove('hidden');
+        document.getElementById('filter-genres').innerHTML = allGenres.map(g => {
+          const active = filters.genres.has(g);
+          return (
+            '<button type="button" data-filter-genre="' + escapeHTML(g) + '" class="rounded-xl px-3 py-1.5 text-xs font-medium transition ' +
+              (active ? 'bg-purple-400 text-white shadow-sm' : 'bg-purple-50 text-inkSoft hover:bg-purple-100') +
+            '">' + escapeHTML(g) + '</button>'
+          );
+        }).join('');
+      } else {
+        genresWrap.classList.add('hidden');
+      }
+
+      const activeExtraCount =
+        (filters.type !== 'ทั้งหมด' ? 1 : 0) +
+        (filters.day !== 'ทุกวัน' ? 1 : 0) +
+        filters.genres.size;
+      const badge = document.getElementById('extra-filter-badge');
+      badge.textContent = activeExtraCount;
+      badge.classList.toggle('hidden', activeExtraCount === 0);
+    }
+
+    function renderCatalog() {
+      const sortMode = document.getElementById('sort-select').value;
+      const q = filters.search.trim().toLowerCase();
+
+      let list = allItems.filter(item => {
+        if (filters.onlyBookmarks && !bookmarks.includes(item.key)) return false;
+        if (!filters.onlyBookmarks && filters.statusKey !== 'all' && item.statusKey !== filters.statusKey) return false;
+        if (filters.type !== 'ทั้งหมด' && item.type !== filters.type) return false;
+        if (filters.day !== 'ทุกวัน' && !item.update_day.includes(filters.day)) return false;
+        if (filters.genres.size > 0) {
+          for (const g of filters.genres) {
+            if (!item.genres.includes(g)) return false;
+          }
+        }
+        if (q) {
+          const hay = (item.title + ' ' + item.en_title + ' ' + item.genres.join(' ')).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (sortMode === 'title') {
+        list.sort((a, b) => a.title.localeCompare(b.title, 'th'));
+      } else {
+        list.sort((a, b) => (b.updated_at_ts - a.updated_at_ts) || (b.rowIndex - a.rowIndex));
+      }
+
+      const headingMap = {
+        all: 'เรื่องทั้งหมด',
+        ongoing: 'เรื่องที่กำลังแปลอยู่',
+        season: 'เรื่องที่จบซีซั่น / จบเล่ม',
+        completed: 'เรื่องที่แปลจบแล้ว',
+      };
+      document.getElementById('catalog-heading').textContent = filters.onlyBookmarks
+        ? 'รายการที่บันทึกไว้'
+        : (headingMap[filters.statusKey] || 'เรื่องทั้งหมด');
+      document.getElementById('filtered-count').textContent = list.length + ' เรื่อง';
+
+      const grid = document.getElementById('catalog-grid');
+      const empty = document.getElementById('empty-state');
+
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = list.map(item => {
+        const isSaved = bookmarks.includes(item.key);
+        const enTitleHTML = item.en_title
+          ? '<p class="mt-0.5 truncate text-[11px] text-inkSoft">' + escapeHTML(item.en_title) + '</p>'
+          : '';
+        const genreText = item.genres.slice(0, 2).join(' · ');
+        const footerMetaHTML = (genreText || item.update_day)
+          ? '<div class="mt-2 flex items-center justify-between gap-1 text-[11px] text-inkSoft">' +
+              (genreText ? '<span class="truncate">' + escapeHTML(genreText) + '</span>' : '<span></span>') +
+              (item.update_day ? '<span class="shrink-0 rounded-md bg-purple-50 px-1.5 py-0.5 text-[10px] font-medium text-purple-700">' + escapeHTML(item.update_day) + '</span>' : '') +
+            '</div>'
+          : '';
+
+        return (
+          '<article class="group relative flex flex-col overflow-hidden rounded-2xl border border-pink-100 bg-white/95 shadow-md shadow-purple-100/50 transition hover:-translate-y-1 hover:border-pink-300 hover:shadow-xl hover:shadow-pink-200/50">' +
+            '<div data-open-idx="' + item.idx + '" class="relative aspect-[2/3] cursor-pointer overflow-hidden bg-pink-50">' +
+              renderCoverHTML(item, 'transition duration-300 group-hover:scale-105') +
+              (item.type ? '<span class="absolute left-2 top-2 rounded-lg bg-white/90 px-2 py-0.5 text-[10px] font-semibold text-purple-700 shadow-sm backdrop-blur-sm">' + escapeHTML(item.type) + '</span>' : '') +
+              '<button type="button" data-bookmark-idx="' + item.idx + '" class="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-xs shadow-sm backdrop-blur-sm transition hover:scale-110 ' + (isSaved ? 'text-pink-500' : 'text-purple-300 hover:text-pink-400') + '" title="' + (isSaved ? 'เอาออกจากรายการที่บันทึก' : 'บันทึกไว้ดูทีหลัง') + '">' +
+                (isSaved ? '★' : '☆') +
+              '</button>' +
+              '<div class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-1 bg-gradient-to-t from-purple-950/80 via-purple-950/30 to-transparent p-2.5 pt-8">' +
+                (item.latest_ep ? '<span class="rounded-lg bg-yellow-200 px-2 py-0.5 text-[11px] font-bold text-amber-950 shadow-sm">' + escapeHTML(item.latest_ep) + '</span>' : '<span></span>') +
+                '<span class="rounded-lg border px-1.5 py-0.5 text-[10px] font-semibold shadow-sm ' + item.statusClass + '">' + escapeHTML(item.statusLabel) + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div data-open-idx="' + item.idx + '" class="flex flex-1 cursor-pointer flex-col justify-between p-3">' +
+              '<div>' +
+                '<h3 class="text-sm font-semibold leading-snug text-ink group-hover:text-pinkDeep clamp-2 transition">' + escapeHTML(item.title) + '</h3>' +
+                enTitleHTML +
+              '</div>' +
+              footerMetaHTML +
+            '</div>' +
+          '</article>'
+        );
+      }).join('');
+
+      attachImageFallbackHandlers(grid);
+    }
+
+    function openModal(idx) {
+      const item = allItems[idx];
+      if (!item) return;
+
+      const isSaved = bookmarks.includes(item.key);
+      const relDate = formatRelativeThaiDate(item.updated_at_date);
+
+      const enTitleHTML = item.en_title
+        ? '<p class="mt-0.5 text-sm text-inkSoft">' + escapeHTML(item.en_title) + '</p>'
+        : '';
+
+      const metaItems = [];
+      if (item.update_day) metaItems.push('<span>🗓 อัปเดต: <strong class="text-inkDark">' + escapeHTML(item.update_day) + '</strong></span>');
+      if (relDate) metaItems.push('<span>🕒 ล่าสุด: <strong class="text-inkDark">' + escapeHTML(relDate) + '</strong></span>');
+      const metaHTML = metaItems.length
+        ? '<div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-inkSoft">' + metaItems.join('') + '</div>'
+        : '';
+
+      const genresHTML = item.genres.length
+        ? '<div class="flex flex-wrap gap-1.5 pt-1">' +
+            item.genres.map(g => '<span class="rounded-full border border-pink-200 bg-white px-2.5 py-0.5 text-xs font-medium text-pink-600">#' + escapeHTML(g) + '</span>').join('') +
+          '</div>'
+        : '';
+
+      // กล่องเรื่องย่อสีขาวทึบ ตัวหนังสือสีเข้ม อ่านง่ายชัดเจน
+      const synopsisHTML = item.synopsis
+        ? '<div class="mt-5 rounded-2xl border border-pink-200/80 bg-white p-4 sm:p-5 shadow-sm">' +
+            '<div class="mb-2 flex items-center gap-2">' +
+              '<span class="h-4 w-1.5 rounded-full bg-gradient-to-b from-pink-400 to-purple-400"></span>' +
+              '<h4 class="text-sm font-bold text-inkDark">เรื่องย่อ</h4>' +
+            '</div>' +
+            '<p class="whitespace-pre-line text-sm sm:text-[15px] leading-7 text-inkDark">' + escapeHTML(item.synopsis) + '</p>' +
+          '</div>'
+        : '';
+
+      const linksHTML = item.read_links.length
+        ? item.read_links.map(link =>
+            '<a href="' + escapeHTML(link.url) + '" target="_blank" rel="noopener noreferrer" class="btn-pastel flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-semibold text-white shadow-md shadow-pink-200 transition hover:scale-[1.01]">' +
+              '<span>📖 อ่านที่ ' + escapeHTML(link.label) + '</span>' +
+              '<span>↗</span>' +
+            '</a>'
+          ).join('')
+        : '<p class="rounded-2xl border border-purple-100 bg-white p-3 text-center text-xs text-inkSoft sm:col-span-2">ยังไม่ได้เพิ่มลิงก์ช่องทางอ่านสำหรับเรื่องนี้</p>';
+
+      const modalBody = document.getElementById('modal-body');
+      modalBody.innerHTML =
+        '<div class="flex flex-col gap-5 sm:flex-row">' +
+          '<div class="mx-auto h-64 w-44 shrink-0 overflow-hidden rounded-2xl border-4 border-white bg-pink-50 shadow-lg shadow-purple-200/60 sm:mx-0">' +
+            renderCoverHTML(item, '') +
+          '</div>' +
+          '<div class="flex-1 space-y-3">' +
+            '<div class="flex flex-wrap items-center gap-1.5 text-xs">' +
+              (item.type ? '<span class="rounded-full bg-purple-100 px-2.5 py-0.5 font-semibold text-purple-700">' + escapeHTML(item.type) + '</span>' : '') +
+              '<span class="rounded-full border px-2.5 py-0.5 font-semibold ' + item.statusClass + '">' + escapeHTML(item.statusLabel) + '</span>' +
+              (item.latest_ep ? '<span class="rounded-full border border-yellow-300 bg-yellow-200 px-2.5 py-0.5 font-bold text-amber-950">' + escapeHTML(item.latest_ep) + '</span>' : '') +
+            '</div>' +
+            '<div>' +
+              '<h3 class="text-xl font-bold leading-snug text-inkDark">' + escapeHTML(item.title) + '</h3>' +
+              enTitleHTML +
+            '</div>' +
+            metaHTML +
+            genresHTML +
+            '<button type="button" data-modal-bookmark-idx="' + item.idx + '" class="inline-flex items-center gap-1.5 rounded-2xl border border-purple-200 bg-white px-3.5 py-2 text-xs font-semibold text-purple-700 hover:border-pink-300 hover:bg-pink-50 transition">' +
+              (isSaved ? '★ บันทึกไว้แล้ว' : '☆ บันทึกไว้ดูทีหลัง') +
+            '</button>' +
+          '</div>' +
+        '</div>' +
+        synopsisHTML +
+        '<div class="mt-5 border-t border-pink-100 pt-4">' +
+          '<div class="mb-2.5 flex items-center gap-2">' +
+            '<span class="h-4 w-1.5 rounded-full bg-gradient-to-b from-yellow-400 to-pink-400"></span>' +
+            '<h4 class="text-sm font-bold text-inkDark">ช่องทางอ่าน</h4>' +
+          '</div>' +
+          '<div class="grid gap-2.5 sm:grid-cols-2">' + linksHTML + '</div>' +
+        '</div>';
+
+      attachImageFallbackHandlers(modalBody);
+
+      const modal = document.getElementById('detail-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('detail-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function toggleBookmark(idx, refreshModal) {
+      const item = allItems[idx];
+      if (!item) return;
+      if (bookmarks.includes(item.key)) {
+        bookmarks = bookmarks.filter(k => k !== item.key);
+      } else {
+        bookmarks.push(item.key);
+      }
+      localStorage.setItem('pastel_manga_bookmarks_v4', JSON.stringify(bookmarks));
+      updateBookmarkCount();
+      renderCatalog();
+      if (refreshModal) openModal(idx);
+    }
+
+    function updateBookmarkCount() {
+      document.getElementById('bookmark-count').textContent = bookmarks.length;
+    }
+
+    function updateBookmarkBtnStyle() {
+      const btn = document.getElementById('bookmark-view-btn');
+      btn.classList.toggle('ring-2', filters.onlyBookmarks);
+      btn.classList.toggle('ring-pink-400', filters.onlyBookmarks);
+      btn.classList.toggle('bg-pink-100', filters.onlyBookmarks);
+    }
+
+    function resetAllFilters() {
+      filters.search = '';
+      filters.statusKey = 'all';
+      filters.type = 'ทั้งหมด';
+      filters.day = 'ทุกวัน';
+      filters.genres.clear();
+      filters.onlyBookmarks = false;
+      document.getElementById('search-input').value = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      updateBookmarkBtnStyle();
+      renderStatusTabs();
+      renderExtraFilters();
+      renderCatalog();
+    }
+
+    document.addEventListener('click', (e) => {
+      const bookmarkBtn = e.target.closest('[data-bookmark-idx]');
+      if (bookmarkBtn) {
+        e.stopPropagation();
+        toggleBookmark(parseInt(bookmarkBtn.dataset.bookmarkIdx, 10), false);
+        return;
+      }
+
+      const modalBookmarkBtn = e.target.closest('[data-modal-bookmark-idx]');
+      if (modalBookmarkBtn) {
+        toggleBookmark(parseInt(modalBookmarkBtn.dataset.modalBookmarkIdx, 10), true);
+        return;
+      }
+
+      const openTarget = e.target.closest('[data-open-idx]');
+      if (openTarget) {
+        openModal(parseInt(openTarget.dataset.openIdx, 10));
+        return;
+      }
+
+      const statusBtn = e.target.closest('[data-status-key]');
+      if (statusBtn) {
+        filters.onlyBookmarks = false;
+        filters.statusKey = statusBtn.dataset.statusKey;
+        updateBookmarkBtnStyle();
+        renderStatusTabs();
+        renderCatalog();
+        return;
+      }
+
+      const typeBtn = e.target.closest('[data-filter-type]');
+      if (typeBtn) {
+        filters.type = typeBtn.dataset.filterType;
+        renderExtraFilters();
+        renderCatalog();
+        return;
+      }
+
+      const dayBtn = e.target.closest('[data-filter-day]');
+      if (dayBtn) {
+        filters.day = dayBtn.dataset.filterDay;
+        renderExtraFilters();
+        renderCatalog();
+        return;
+      }
+
+      const genreBtn = e.target.closest('[data-filter-genre]');
+      if (genreBtn) {
+        const g = genreBtn.dataset.filterGenre;
+        if (filters.genres.has(g)) filters.genres.delete(g);
+        else filters.genres.add(g);
+        renderExtraFilters();
+        renderCatalog();
+        return;
+      }
+    });
+
+    document.title = CONFIG.SITE_NAME;
+    document.getElementById('site-name').textContent = CONFIG.SITE_NAME;
+    const taglineEl = document.getElementById('site-tagline');
+    if (CONFIG.SITE_TAGLINE) {
+      taglineEl.textContent = CONFIG.SITE_TAGLINE;
+    } else {
+      taglineEl.classList.add('hidden');
+    }
+    document.getElementById('footer-text').textContent = '© ' + new Date().getFullYear() + ' ' + CONFIG.SITE_NAME + ' · รวมรายการแปลและช่องทางอ่าน';
+
+    const searchInput = document.getElementById('search-input');
+    const clearSearchBtn = document.getElementById('clear-search-btn');
+    searchInput.addEventListener('input', (e) => {
+      filters.search = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', !filters.search);
+      renderCatalog();
+    });
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      filters.search = '';
+      clearSearchBtn.classList.add('hidden');
+      renderCatalog();
+    });
+
+    document.getElementById('sort-select').addEventListener('change', renderCatalog);
+    document.getElementById('toggle-filter-btn').addEventListener('click', () => {
+      document.getElementById('extra-filter-panel').classList.toggle('hidden');
+    });
+    document.getElementById('brand-reset-btn').addEventListener('click', resetAllFilters);
+    document.getElementById('reset-filters-btn').addEventListener('click', resetAllFilters);
+    document.getElementById('empty-reset-btn').addEventListener('click', resetAllFilters);
+    document.getElementById('retry-btn').addEventListener('click', loadData);
+    document.getElementById('random-btn').addEventListener('click', () => {
+      if (allItems.length > 0) {
+        const randomIdx = Math.floor(Math.random() * allItems.length);
+        openModal(randomIdx);
+      }
+    });
+    document.getElementById('bookmark-view-btn').addEventListener('click', () => {
+      filters.onlyBookmarks = !filters.onlyBookmarks;
+      updateBookmarkBtnStyle();
+      renderStatusTabs();
+      renderCatalog();
+      document.getElementById('catalog-section').scrollIntoView({ behavior: 'smooth' });
+    });
+    document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+    document.getElementById('detail-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'detail-modal') closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    loadData();
+  </script>
+</body>
+</html>
