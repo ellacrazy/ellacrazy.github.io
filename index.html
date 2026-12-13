@@ -10,14 +10,11 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
   <script src="https://cdn.tailwindcss.com"></script>
-
   <script>
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: {
-            sans: ['"IBM Plex Sans Thai"', 'sans-serif'],
-          },
+          fontFamily: { sans: ['"IBM Plex Sans Thai"', 'sans-serif'] },
           colors: {
             ink: '#3e2752',
             inkDark: '#261635',
@@ -30,41 +27,34 @@
   </script>
 
   <style>
+    html, body {
+      -webkit-user-select: none !important;
+      -moz-user-select: none !important;
+      user-select: none !important;
+      -webkit-touch-callout: none !important;
+    }
     body {
       background: linear-gradient(145deg, #fff1f8 0%, #fffdf0 50%, #f4edff 100%);
       background-attachment: fixed;
       color: #3e2752;
       font-family: 'IBM Plex Sans Thai', sans-serif;
-      -webkit-user-select: none;
-      -moz-user-select: none;
-      -ms-user-select: none;
-      user-select: none;
-      -webkit-touch-callout: none;
     }
     input, textarea, select {
-      -webkit-user-select: text;
-      -moz-user-select: text;
-      -ms-user-select: text;
-      user-select: text;
-      -webkit-touch-callout: default;
+      -webkit-user-select: text !important;
+      user-select: text !important;
+      -webkit-touch-callout: default !important;
     }
     img {
-      -webkit-user-drag: none;
-      user-drag: none;
-      -webkit-touch-callout: none;
+      pointer-events: none !important;
+      -webkit-user-drag: none !important;
+      -webkit-touch-callout: none !important;
+      user-select: none !important;
     }
-    .protected-manga-img {
-      pointer-events: none;
-      -webkit-user-drag: none;
-      -webkit-touch-callout: none;
+    #global-ad-section, #global-ad-section * {
+      pointer-events: auto !important;
     }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .clamp-2 {
       display: -webkit-box;
       -webkit-line-clamp: 2;
@@ -77,18 +67,45 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
-    .btn-pastel {
-      background: linear-gradient(135deg, #f472b6 0%, #c084fc 100%);
-    }
-    .btn-pastel:hover {
-      background: linear-gradient(135deg, #ec4899 0%, #a855f7 100%);
-    }
-    @media print {
-      body {
-        display: none !important;
-      }
-    }
+    .btn-pastel { background: linear-gradient(135deg, #f472b6 0%, #c084fc 100%); }
+    .btn-pastel:hover { background: linear-gradient(135deg, #ec4899 0%, #a855f7 100%); }
+    @media print { body { display: none !important; } }
   </style>
+
+  <!-- ระบบป้องกันคลิกขวา เซฟรูป และก๊อปปี้ (เว้นช่องค้นหาและโฆษณา) -->
+  <script>
+    (function () {
+      const getElement = (t) => (t && t.nodeType === 1 ? t : t && t.parentElement);
+      const isEditable = (t) => {
+        const el = getElement(t);
+        if (!el) return false;
+        const tag = el.tagName.toUpperCase();
+        return tag === 'INPUT' || tag === 'TEXTAREA' || el.isContentEditable;
+      };
+      const isInsideAd = (t) => {
+        const el = getElement(t);
+        return Boolean(el && el.closest && el.closest('#global-ad-section'));
+      };
+      const block = (e) => {
+        if (isEditable(e.target) || isInsideAd(e.target)) return;
+        e.preventDefault();
+        e.stopPropagation();
+      };
+
+      ['contextmenu', 'dragstart', 'copy', 'cut', 'selectstart'].forEach((evt) => {
+        window.addEventListener(evt, block, true);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        const key = (e.key || '').toLowerCase();
+        const mod = e.ctrlKey || e.metaKey;
+        if (e.key === 'F12' || e.keyCode === 123) return block(e);
+        if (((e.ctrlKey && e.shiftKey) || (e.metaKey && e.altKey)) && ['i', 'j', 'c'].includes(key)) return block(e);
+        if (mod && ['s', 'u', 'p'].includes(key)) return block(e);
+        if (mod && ['c', 'x', 'a'].includes(key) && !isEditable(e.target)) return block(e);
+      }, true);
+    })();
+  </script>
 </head>
 <body class="min-h-screen antialiased selection:bg-pink-200 selection:text-ink">
 
@@ -117,12 +134,7 @@
               <svg class="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-purple-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
-              <button
-                type="button"
-                id="clear-search-btn"
-                class="hidden absolute right-3 top-2.5 text-sm text-purple-300 hover:text-ink"
-                title="ล้างคำค้นหา"
-              >
+              <button type="button" id="clear-search-btn" class="hidden absolute right-3 top-2.5 text-sm text-purple-300 hover:text-ink" title="ล้างคำค้นหา">
                 ✕
               </button>
             </div>
@@ -153,13 +165,11 @@
     </header>
 
     <main class="mx-auto max-w-7xl px-4 pt-7 pb-2 sm:px-6 space-y-8">
-      <!-- กำลังโหลด -->
       <div id="loading-state" class="py-24 text-center">
         <div class="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-pink-200 border-t-purple-400"></div>
         <p class="mt-4 text-sm text-inkSoft">กำลังดึงข้อมูลจาก Google Sheets...</p>
       </div>
 
-      <!-- แจ้งเตือนหากโหลดไม่ได้ -->
       <div id="error-state" class="hidden rounded-3xl border border-pink-300 bg-white/95 p-8 text-center shadow-lg shadow-pink-100">
         <p class="text-base font-bold text-pink-600">ไม่สามารถโหลดข้อมูลจาก Google Sheets ได้</p>
         <p id="error-detail" class="mt-1.5 text-xs text-inkSoft"></p>
@@ -168,41 +178,29 @@
         </button>
       </div>
 
-      <!-- เนื้อหาหลัก -->
       <div id="main-content" class="hidden space-y-8">
-        <!-- ส่วนที่ 1: อัปเดตล่าสุดเพียง 1 เรื่อง (สีเหลืองพาสเทลล้วนทั้งกล่อง) -->
+        <!-- อัปเดตล่าสุด 1 เรื่อง -->
         <section id="latest-featured-section" class="space-y-3">
           <div class="flex items-center gap-2.5">
             <span class="h-6 w-2 rounded-full bg-gradient-to-b from-pink-400 via-yellow-300 to-purple-400"></span>
             <h2 class="text-lg font-bold text-ink">อัปเดตล่าสุด</h2>
           </div>
-          <div
-            id="latest-featured-card"
-            style="background-color: #fefce8;"
-            class="relative overflow-hidden rounded-3xl border-2 border-yellow-200/80 shadow-xl shadow-yellow-200/40"
-          ></div>
+          <div id="latest-featured-card" style="background-color: #fefce8;" class="relative overflow-hidden rounded-3xl border-2 border-yellow-200/80 shadow-xl shadow-yellow-200/40"></div>
         </section>
 
-        <!-- ส่วนที่ 2: เมนูสถานะ + คลังเรื่องทั้งหมด -->
+        <!-- คลังเรื่องทั้งหมด -->
         <section id="catalog-section" class="space-y-5">
           <div class="rounded-3xl border border-white bg-white/85 p-4 shadow-md shadow-purple-100/50 backdrop-blur-sm space-y-3.5">
             <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <div id="status-tabs" class="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5"></div>
 
               <div class="flex flex-wrap items-center gap-2">
-                <select
-                  id="sort-select"
-                  class="rounded-2xl border border-purple-200 bg-white px-3.5 py-2 text-xs font-medium text-ink focus:border-pink-400 focus:outline-none"
-                >
+                <select id="sort-select" class="rounded-2xl border border-purple-200 bg-white px-3.5 py-2 text-xs font-medium text-ink focus:border-pink-400 focus:outline-none">
                   <option value="updated">เรียงตาม: อัปเดตล่าสุด</option>
                   <option value="title">เรียงตาม: ชื่อเรื่อง ก-ฮ</option>
                 </select>
 
-                <button
-                  type="button"
-                  id="toggle-filter-btn"
-                  class="flex items-center gap-1.5 rounded-2xl border border-pink-200 bg-pink-50/70 px-3.5 py-2 text-xs font-semibold text-ink hover:bg-pink-100 transition"
-                >
+                <button type="button" id="toggle-filter-btn" class="flex items-center gap-1.5 rounded-2xl border border-pink-200 bg-pink-50/70 px-3.5 py-2 text-xs font-semibold text-ink hover:bg-pink-100 transition">
                   <svg class="h-4 w-4 text-pink-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
                   </svg>
@@ -217,17 +215,14 @@
                 <p class="mb-2 text-xs font-semibold text-inkSoft">ประเภท</p>
                 <div id="filter-types" class="flex flex-wrap gap-1.5"></div>
               </div>
-
               <div id="filter-days-wrap">
                 <p class="mb-2 text-xs font-semibold text-inkSoft">วันอัปเดต</p>
                 <div id="filter-days" class="flex flex-wrap gap-1.5"></div>
               </div>
-
               <div id="filter-genres-wrap">
                 <p class="mb-2 text-xs font-semibold text-inkSoft">แนวเรื่อง (เลือกได้หลายแนว)</p>
                 <div id="filter-genres" class="flex flex-wrap gap-1.5"></div>
               </div>
-
               <div class="flex justify-end border-t border-pink-100 pt-3">
                 <button type="button" id="reset-filters-btn" class="rounded-xl px-3 py-1.5 text-xs font-semibold text-pink-600 hover:bg-pink-50 transition">
                   ล้างตัวกรองทั้งหมด
@@ -262,11 +257,7 @@
   <div id="reader-view" class="hidden">
     <header class="sticky top-0 z-40 border-b border-pink-200/70 bg-white/95 backdrop-blur-md shadow-sm">
       <div class="mx-auto flex max-w-4xl items-center justify-between gap-2 px-3 py-3 sm:px-5">
-        <a
-          id="reader-back-btn"
-          href="./"
-          class="flex shrink-0 items-center gap-1.5 rounded-2xl border border-purple-200 bg-purple-50 px-3 py-2 text-xs sm:text-sm font-semibold text-purple-800 hover:bg-purple-100 transition"
-        >
+        <a id="reader-back-btn" href="./" class="flex shrink-0 items-center gap-1.5 rounded-2xl border border-purple-200 bg-purple-50 px-3 py-2 text-xs sm:text-sm font-semibold text-purple-800 hover:bg-purple-100 transition">
           <span>←</span>
           <span>หน้ารายการตอน</span>
         </a>
@@ -282,11 +273,7 @@
             <button type="button" id="font-inc-btn" class="rounded-xl border border-pink-200 bg-white px-2.5 py-1.5 text-xs font-bold text-ink hover:bg-pink-50" title="เพิ่มขนาดตัวอักษร">ก+</button>
           </div>
 
-          <select
-            id="reader-chapter-select"
-            class="max-w-[130px] sm:max-w-[180px] rounded-2xl border border-purple-200 bg-white px-2.5 py-2 text-xs font-semibold text-ink focus:border-pink-400 focus:outline-none"
-            aria-label="เลือกตอน"
-          ></select>
+          <select id="reader-chapter-select" class="max-w-[130px] sm:max-w-[180px] rounded-2xl border border-purple-200 bg-white px-2.5 py-2 text-xs font-semibold text-ink focus:border-pink-400 focus:outline-none" aria-label="เลือกตอน"></select>
         </div>
       </div>
     </header>
@@ -314,27 +301,13 @@
         <div id="reader-content-area"></div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 rounded-3xl border border-pink-100 bg-white/90 p-3.5 sm:p-4 shadow-sm">
-          <button
-            type="button"
-            id="reader-prev-btn"
-            class="flex-1 min-w-[110px] rounded-2xl border border-purple-200 bg-purple-50 px-4 py-2.5 text-xs sm:text-sm font-semibold text-purple-800 hover:bg-purple-100 disabled:opacity-40 disabled:cursor-not-allowed transition"
-          >
+          <button type="button" id="reader-prev-btn" class="flex-1 min-w-[110px] rounded-2xl border border-purple-200 bg-purple-50 px-4 py-2.5 text-xs sm:text-sm font-semibold text-purple-800 hover:bg-purple-100 disabled:opacity-40 disabled:cursor-not-allowed transition">
             ← ตอนก่อนหน้า
           </button>
-
-          <a
-            id="reader-list-btn"
-            href="./"
-            class="rounded-2xl border border-pink-200 bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-ink hover:bg-pink-50 transition"
-          >
+          <a id="reader-list-btn" href="./" class="rounded-2xl border border-pink-200 bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-ink hover:bg-pink-50 transition">
             สารบัญตอน
           </a>
-
-          <button
-            type="button"
-            id="reader-next-btn"
-            class="btn-pastel flex-1 min-w-[110px] rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-md shadow-pink-200 disabled:opacity-40 disabled:cursor-not-allowed transition"
-          >
+          <button type="button" id="reader-next-btn" class="btn-pastel flex-1 min-w-[110px] rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-md shadow-pink-200 disabled:opacity-40 disabled:cursor-not-allowed transition">
             ตอนถัดไป →
           </button>
         </div>
@@ -342,19 +315,7 @@
     </main>
   </div>
 
-  <!-- สลับมุมมองทันทีก่อนโหลดสคริปต์โฆษณา เพื่อให้กล่องโฆษณาไม่ถูกซ่อนและได้ความกว้างจริงทันที -->
-  <script>
-    (function () {
-      const p = new URLSearchParams(window.location.search);
-      window.__IS_READER_MODE__ = p.has('title') && p.has('ep');
-      if (window.__IS_READER_MODE__) {
-        document.getElementById('home-view').classList.add('hidden');
-        document.getElementById('reader-view').classList.remove('hidden');
-      }
-    })();
-  </script>
-
-  <!-- พื้นที่โฆษณา Adsterra Native Banner (อยู่นอกส่วนที่ซ่อน โหลดได้ทั้งหน้าแรกด้านล่างสุดและท้ายทุกตอน) -->
+  <!-- พื้นที่โฆษณา Adsterra Native Banner (ด้านล่างสุดหน้าแรก และท้ายทุกตอน) -->
   <section id="global-ad-section" aria-label="ผู้สนับสนุน" class="mx-auto mt-6 max-w-7xl px-4 sm:px-6">
     <div class="rounded-3xl border border-pink-100 bg-white/90 p-3 sm:p-4 shadow-sm shadow-purple-100/40">
       <p class="mb-2 text-center text-[10px] tracking-wider text-inkSoft/60">ผู้สนับสนุน</p>
@@ -365,12 +326,19 @@
     </div>
   </section>
 
+  <!-- สลับมุมมองทันทีเพื่อให้กล่องโฆษณาได้ขนาดจริงตั้งแต่เริ่มโหลด -->
   <script>
-    if (window.__IS_READER_MODE__) {
-      const adSec = document.getElementById('global-ad-section');
-      adSec.classList.remove('max-w-7xl', 'px-4', 'sm:px-6');
-      adSec.classList.add('max-w-4xl', 'px-2', 'sm:px-5');
-    }
+    (function () {
+      const p = new URLSearchParams(window.location.search);
+      window.__IS_READER_MODE__ = p.has('title') && p.has('ep');
+      if (window.__IS_READER_MODE__) {
+        document.getElementById('home-view').classList.add('hidden');
+        document.getElementById('reader-view').classList.remove('hidden');
+        const adSec = document.getElementById('global-ad-section');
+        adSec.classList.remove('max-w-7xl', 'px-4', 'sm:px-6');
+        adSec.classList.add('max-w-4xl', 'px-2', 'sm:px-5');
+      }
+    })();
   </script>
 
   <footer class="mt-10 border-t border-pink-200/60 bg-white/65 py-8 text-center text-xs text-inkSoft space-y-2">
@@ -382,18 +350,10 @@
     <p id="footer-text"></p>
   </footer>
 
-  <!-- หน้าต่างรายละเอียดเรื่อง (Modal พื้นหลังทึบ 100% อ่านง่าย — ไม่มีโฆษณา) -->
+  <!-- หน้าต่างรายละเอียดเรื่อง (ไม่มีโฆษณา) -->
   <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-purple-950/55 p-4 backdrop-blur-sm">
-    <div
-      style="background: linear-gradient(155deg, #ffffff 0%, #fff7fb 55%, #f8f3ff 100%);"
-      class="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border-2 border-pink-100 shadow-2xl shadow-purple-950/30"
-    >
-      <button
-        type="button"
-        id="close-modal-btn"
-        class="sticky float-right right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-purple-100 bg-white text-ink shadow-md hover:bg-pink-400 hover:text-white transition"
-        aria-label="ปิด"
-      >
+    <div style="background: linear-gradient(155deg, #ffffff 0%, #fff7fb 55%, #f8f3ff 100%);" class="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border-2 border-pink-100 shadow-2xl shadow-purple-950/30">
+      <button type="button" id="close-modal-btn" class="sticky float-right right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-purple-100 bg-white text-ink shadow-md hover:bg-pink-400 hover:text-white transition" aria-label="ปิด">
         ✕
       </button>
       <div id="modal-body" class="p-5 sm:p-7"></div>
@@ -401,77 +361,6 @@
   </div>
 
   <script>
-    // =========================================================================
-    // ระบบป้องกันการคลิกขวา เซฟภาพ และก๊อปปี้ข้อมูล (ไม่บล็อกช่องค้นหาและโฆษณา)
-    // =========================================================================
-    (function initContentProtection() {
-      function isEditableTarget(el) {
-        if (!el || !el.tagName) return false;
-        const tag = el.tagName.toUpperCase();
-        return tag === 'INPUT' || tag === 'TEXTAREA' || el.isContentEditable;
-      }
-
-      function isInsideAd(el) {
-        return Boolean(el && el.closest && el.closest('#global-ad-section'));
-      }
-
-      document.addEventListener('contextmenu', (e) => {
-        if (isEditableTarget(e.target) || isInsideAd(e.target)) return;
-        e.preventDefault();
-      });
-
-      document.addEventListener('copy', (e) => {
-        if (isEditableTarget(e.target)) return;
-        e.preventDefault();
-      });
-
-      document.addEventListener('cut', (e) => {
-        if (isEditableTarget(e.target)) return;
-        e.preventDefault();
-      });
-
-      document.addEventListener('selectstart', (e) => {
-        if (isEditableTarget(e.target)) return;
-        e.preventDefault();
-      });
-
-      document.addEventListener('dragstart', (e) => {
-        if (isEditableTarget(e.target) || isInsideAd(e.target)) return;
-        e.preventDefault();
-      });
-
-      document.addEventListener('keydown', (e) => {
-        const key = (e.key || '').toLowerCase();
-        const ctrlOrCmd = e.ctrlKey || e.metaKey;
-
-        // บล็อก F12
-        if (e.key === 'F12' || e.keyCode === 123) {
-          e.preventDefault();
-          return;
-        }
-
-        // บล็อกคีย์ลัด DevTools (Ctrl+Shift+I/J/C หรือ Cmd+Option+I/J/C)
-        if ((e.ctrlKey && e.shiftKey || e.metaKey && e.altKey) && ['i', 'j', 'c'].includes(key)) {
-          e.preventDefault();
-          return;
-        }
-
-        // บล็อก Ctrl/Cmd + U (ดูโค้ด), S (เซฟหน้า), P (พิมพ์)
-        if (ctrlOrCmd && ['u', 's', 'p'].includes(key)) {
-          e.preventDefault();
-          return;
-        }
-
-        // บล็อก Ctrl/Cmd + C / X / A นอกช่องพิมพ์ค้นหา
-        if (ctrlOrCmd && ['c', 'x', 'a'].includes(key) && !isEditableTarget(e.target)) {
-          e.preventDefault();
-        }
-      });
-    })();
-
-    // =========================================================================
-    // ตั้งค่าเว็บของคุณตรงนี้ (แก้ไขชื่อเว็บ / คำโปรยได้ตามใจชอบ)
-    // =========================================================================
     const CONFIG = {
       SITE_NAME: 'เอลล่าบ้าแปล',
       SITE_TAGLINE: 'มังงะ มังฮวา และนิยายแปลไทย · รวมทุกช่องทางอ่าน',
@@ -481,7 +370,6 @@
     };
 
     const WEEK_DAYS = ['ทุกวัน', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์', 'อาทิตย์'];
-
     const STATUS_TABS = [
       { key: 'all', label: 'ทั้งหมด' },
       { key: 'ongoing', label: 'แปลอยู่' },
@@ -491,25 +379,25 @@
 
     const urlParams = new URLSearchParams(window.location.search);
     const isReaderMode = Boolean(window.__IS_READER_MODE__);
+    const getBasePath = () => window.location.pathname || './';
+    const buildChapterUrl = (title, chIdx) => getBasePath() + '?title=' + encodeURIComponent(title) + '&ep=' + chIdx;
+    const buildOpenModalUrl = (title) => getBasePath() + '?open=' + encodeURIComponent(title);
 
     let allItems = [];
-    let chaptersByTitle = new Map();
     let currentReaderItem = null;
     let currentReaderChapterIdx = -1;
 
     let novelFontSize = 16;
     try {
       const savedSize = parseInt(localStorage.getItem('ellabaplae_novel_font_size') || '16', 10);
-      if (!isNaN(savedSize) && savedSize >= 13 && savedSize <= 26) novelFontSize = savedSize;
+      if (savedSize >= 13 && savedSize <= 26) novelFontSize = savedSize;
     } catch {}
 
     let bookmarks = [];
     try {
-      bookmarks = JSON.parse(localStorage.getItem('pastel_manga_bookmarks_v4') || '[]');
-      if (!Array.isArray(bookmarks)) bookmarks = [];
-    } catch {
-      bookmarks = [];
-    }
+      const saved = JSON.parse(localStorage.getItem('pastel_manga_bookmarks_v4') || '[]');
+      if (Array.isArray(saved)) bookmarks = saved;
+    } catch {}
 
     const filters = {
       search: '',
@@ -520,30 +408,13 @@
       onlyBookmarks: false,
     };
 
-    function getBasePath() {
-      return window.location.pathname || './';
-    }
-
-    function buildChapterUrl(title, chIdx) {
-      return getBasePath() + '?title=' + encodeURIComponent(title) + '&ep=' + chIdx;
-    }
-
-    function buildOpenModalUrl(title) {
-      return getBasePath() + '?open=' + encodeURIComponent(title);
-    }
-
     function cleanText(val) {
-      if (val === null || val === undefined) return '';
+      if (val == null) return '';
       const s = String(val).trim();
-      if (!s || s === '-' || s === '–' || s === '—' || s.toLowerCase() === 'none' || s.toLowerCase() === 'n/a') {
-        return '';
-      }
-      return s;
+      return (!s || s === '-' || s === '–' || s === '—' || s.toLowerCase() === 'none' || s.toLowerCase() === 'n/a') ? '' : s;
     }
 
-    function normalizeTitleKey(str) {
-      return cleanText(str).replace(/\s+/g, ' ').toLowerCase();
-    }
+    const normalizeTitleKey = (str) => cleanText(str).replace(/\s+/g, ' ').toLowerCase();
 
     function escapeHTML(str) {
       return String(str || '')
@@ -558,128 +429,76 @@
       const clean = cleanText(rawUrl);
       if (!clean) return '';
       const driveMatch = clean.match(/drive\.google\.com\/file\/d\/([^/]+)/);
-      if (driveMatch) {
-        return 'https://lh3.googleusercontent.com/d/' + driveMatch[1];
-      }
-      return clean;
+      return driveMatch ? 'https://lh3.googleusercontent.com/d/' + driveMatch[1] : clean;
     }
 
     function formatEpisodeLabel(rawEp) {
       const s = cleanText(rawEp);
       if (!s) return '';
-      if (/^\d+(\.\d+)?$/.test(s)) {
-        return 'ตอนที่ ' + s;
-      }
-      return s;
+      return /^\d+(\.\d+)?$/.test(s) ? 'ตอนที่ ' + s : s;
     }
 
     function extractChapterNumber(rawEp, fallbackIndex) {
-      const s = cleanText(rawEp);
-      const match = s.match(/\d+(\.\d+)?/);
-      if (match) return parseFloat(match[0]);
-      return fallbackIndex + 1;
+      const match = cleanText(rawEp).match(/\d+(\.\d+)?/);
+      return match ? parseFloat(match[0]) : fallbackIndex + 1;
     }
 
     function classifyStatus(rawStatus) {
       const s = cleanText(rawStatus);
       const lower = s.toLowerCase();
-
-      if (!s) {
-        return {
-          key: 'ongoing',
-          label: 'แปลอยู่',
-          badgeClass: 'bg-pink-100 text-pink-700 border-pink-200',
-        };
+      if (!s) return { key: 'ongoing', label: 'แปลอยู่', badgeClass: 'bg-pink-100 text-pink-700 border-pink-200' };
+      if (/ซีซั่น|เล่ม|ภาค|พัก|season|vol|hiatus/.test(lower)) {
+        return { key: 'season', label: s, badgeClass: 'bg-yellow-100 text-amber-800 border-yellow-300' };
       }
-      if (
-        lower.includes('ซีซั่น') ||
-        lower.includes('เล่ม') ||
-        lower.includes('ภาค') ||
-        lower.includes('พัก') ||
-        lower.includes('season') ||
-        lower.includes('vol') ||
-        lower.includes('hiatus')
-      ) {
-        return {
-          key: 'season',
-          label: s,
-          badgeClass: 'bg-yellow-100 text-amber-800 border-yellow-300',
-        };
+      if (lower.includes('จบแล้ว') || lower === 'จบ' || lower.includes('complete') || lower === 'end') {
+        return { key: 'completed', label: s, badgeClass: 'bg-purple-100 text-purple-700 border-purple-200' };
       }
-      if (
-        lower.includes('จบแล้ว') ||
-        lower === 'จบ' ||
-        lower.includes('complete') ||
-        lower === 'end'
-      ) {
-        return {
-          key: 'completed',
-          label: s,
-          badgeClass: 'bg-purple-100 text-purple-700 border-purple-200',
-        };
-      }
-      return {
-        key: 'ongoing',
-        label: s,
-        badgeClass: 'bg-pink-100 text-pink-700 border-pink-200',
-      };
+      return { key: 'ongoing', label: s, badgeClass: 'bg-pink-100 text-pink-700 border-pink-200' };
     }
 
     function parseReadLinks(raw) {
       const text = cleanText(raw);
       if (!text) return [];
-      const entries = text.split(/,|\n/).map(s => s.trim()).filter(Boolean);
-      const links = [];
-
-      for (const entry of entries) {
+      const hostLabels = [
+        ['readtoon', 'ReadToon'], ['kairew', 'Kairew'], ['facebook', 'Facebook'],
+        ['readawrite', 'ReadAWrite'], ['dek-d', 'Dek-D'], ['webtoons', 'WEBTOON'],
+        ['kakaowebtoon', 'Kakao Webtoon'], ['mebmarket', 'MEB'],
+      ];
+      return text.split(/,|\n/).map((s) => s.trim()).filter(Boolean).reduce((acc, entry) => {
         let label = '';
-        let url = '';
+        let url = entry;
         if (entry.includes('|')) {
           const parts = entry.split('|');
           label = parts[0].trim();
           url = parts.slice(1).join('|').trim();
-        } else {
-          url = entry;
         }
-
-        if (url && !/^https?:\/\//i.test(url) && /^www\./i.test(url)) {
-          url = 'https://' + url;
-        }
-        if (!/^https?:\/\//i.test(url)) continue;
-
+        if (/^www\./i.test(url)) url = 'https://' + url;
+        if (!/^https?:\/\//i.test(url)) return acc;
         if (!label) {
           try {
             const host = new URL(url).hostname.replace(/^www\./, '');
-            if (host.includes('readtoon')) label = 'ReadToon';
-            else if (host.includes('kairew')) label = 'Kairew';
-            else if (host.includes('facebook')) label = 'Facebook';
-            else if (host.includes('readawrite')) label = 'ReadAWrite';
-            else if (host.includes('dek-d')) label = 'Dek-D';
-            else if (host.includes('webtoons')) label = 'WEBTOON';
-            else if (host.includes('kakaowebtoon')) label = 'Kakao Webtoon';
-            else if (host.includes('mebmarket')) label = 'MEB';
-            else label = host;
+            const hit = hostLabels.find(([k]) => host.includes(k));
+            label = hit ? hit[1] : host;
           } catch {
             label = 'ไปหน้าอ่าน';
           }
         }
-        links.push({ label, url });
-      }
-      return links;
+        acc.push({ label, url });
+        return acc;
+      }, []);
     }
 
     function parseChapterContent(raw) {
       const text = cleanText(raw);
       if (!text) return { mode: 'empty', images: [], text: '' };
-      const tokens = text.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
-      const validUrls = tokens.filter(t => /^https?:\/\//i.test(t) || /^www\./i.test(t));
-
+      const tokens = text.split(/[\n,]+/).map((s) => s.trim()).filter(Boolean);
+      const validUrls = tokens.filter((t) => /^(https?:\/\/|www\.)/i.test(t));
       if (validUrls.length > 0 && validUrls.length >= tokens.length * 0.7) {
-        const images = validUrls.map(u => {
-          const full = /^https?:\/\//i.test(u) ? u : 'https://' + u;
-          return normalizeImageUrl(full);
-        });
-        return { mode: 'images', images: images, text: '' };
+        return {
+          mode: 'images',
+          images: validUrls.map((u) => normalizeImageUrl(/^https?:\/\//i.test(u) ? u : 'https://' + u)),
+          text: '',
+        };
       }
       return { mode: 'text', images: [], text: text.replace(/\n{3,}/g, '\n\n') };
     }
@@ -688,22 +507,19 @@
       const s = cleanText(raw);
       if (!s) return null;
       let d = null;
-
       const iso = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      const dmy = !iso && s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
       if (iso) {
-        let year = parseInt(iso[1], 10);
-        if (year > 2400) year -= 543;
-        d = new Date(year, parseInt(iso[2], 10) - 1, parseInt(iso[3], 10));
+        let y = parseInt(iso[1], 10);
+        if (y > 2400) y -= 543;
+        d = new Date(y, parseInt(iso[2], 10) - 1, parseInt(iso[3], 10));
+      } else if (dmy) {
+        let y = parseInt(dmy[3], 10);
+        if (y > 2400) y -= 543;
+        d = new Date(y, parseInt(dmy[2], 10) - 1, parseInt(dmy[1], 10));
       } else {
-        const dmy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
-        if (dmy) {
-          let year = parseInt(dmy[3], 10);
-          if (year > 2400) year -= 543;
-          d = new Date(year, parseInt(dmy[2], 10) - 1, parseInt(dmy[1], 10));
-        } else {
-          const parsed = new Date(s);
-          if (!isNaN(parsed)) d = parsed;
-        }
+        const parsed = new Date(s);
+        if (!isNaN(parsed)) d = parsed;
       }
       return d && !isNaN(d) ? d : null;
     }
@@ -713,50 +529,40 @@
       const now = new Date();
       const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       const target = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
-      const diffDays = Math.round((today - target) / (1000 * 60 * 60 * 24));
-
+      const diffDays = Math.round((today - target) / 86400000);
       if (diffDays <= 0) return 'วันนี้';
       if (diffDays === 1) return 'เมื่อวาน';
       if (diffDays < 30) return diffDays + ' วันที่แล้ว';
       return dateObj.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' });
     }
 
-    // ================= ระบบดึงข้อมูลแบบ JSONP (ไม่ติด CORS) =================
+    // ================= ดึงข้อมูลจาก Google Sheets (JSONP + CSV สำรอง) =================
     function getGvizCellValue(cell) {
       if (!cell) return '';
-      if (cell.f !== undefined && cell.f !== null && String(cell.f).trim() !== '') {
-        return String(cell.f);
-      }
-      if (cell.v === undefined || cell.v === null) return '';
+      if (cell.f != null && String(cell.f).trim() !== '') return String(cell.f);
+      if (cell.v == null) return '';
       if (typeof cell.v === 'string') {
         const dm = cell.v.match(/^Date\((\d+),(\d+),(\d+)/);
         if (dm) {
-          const y = parseInt(dm[1], 10);
-          const m = parseInt(dm[2], 10) + 1;
-          const d = parseInt(dm[3], 10);
-          return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+          return dm[1] + '-' + String(parseInt(dm[2], 10) + 1).padStart(2, '0') + '-' + String(dm[3]).padStart(2, '0');
         }
         return cell.v;
       }
       return String(cell.v);
     }
 
-    function gvizTableToRecords(table, requiredHeaderHints) {
+    function gvizTableToRecords(table, hints) {
       if (!table || !Array.isArray(table.cols) || !Array.isArray(table.rows)) return [];
-      let headers = table.cols.map(c => (c && c.label ? String(c.label).trim().toLowerCase() : ''));
+      let headers = table.cols.map((c) => (c && c.label ? String(c.label).trim().toLowerCase() : ''));
       let startRow = 0;
 
-      const hasKnownHeader = headers.some(h => requiredHeaderHints.includes(h));
-      if (!hasKnownHeader && table.rows.length > 0 && table.rows[0] && Array.isArray(table.rows[0].c)) {
-        const firstRowVals = table.rows[0].c.map(cell => getGvizCellValue(cell).trim().toLowerCase());
-        if (firstRowVals.some(h => requiredHeaderHints.includes(h))) {
-          headers = firstRowVals;
-          startRow = 1;
-        } else {
-          return [];
-        }
-      } else if (!hasKnownHeader) {
-        return [];
+      if (!headers.some((h) => hints.includes(h))) {
+        const firstRow = table.rows[0] && Array.isArray(table.rows[0].c)
+          ? table.rows[0].c.map((c) => getGvizCellValue(c).trim().toLowerCase())
+          : [];
+        if (!firstRow.some((h) => hints.includes(h))) return [];
+        headers = firstRow;
+        startRow = 1;
       }
 
       const records = [];
@@ -776,7 +582,7 @@
       return records;
     }
 
-    function fetchViaJSONP(sheetId, sheetName, requiredHeaderHints) {
+    function fetchViaJSONP(sheetId, sheetName, hints) {
       return new Promise((resolve, reject) => {
         const cbName = '__gsheet_cb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
         const script = document.createElement('script');
@@ -803,7 +609,7 @@
             reject(new Error('Google Sheets ไม่อนุญาตให้เข้าถึง กรุณาตั้งค่าแชร์เป็น "ทุกคนที่มีลิงก์" (ผู้มีสิทธิ์อ่าน)'));
             return;
           }
-          resolve(gvizTableToRecords(res.table, requiredHeaderHints));
+          resolve(gvizTableToRecords(res.table, hints));
         };
 
         script.onerror = () => {
@@ -830,67 +636,44 @@
         const ch = text[i];
         const next = text[i + 1];
         if (inQuotes) {
-          if (ch === '"' && next === '"') {
-            field += '"';
-            i++;
-          } else if (ch === '"') {
-            inQuotes = false;
-          } else {
-            field += ch;
-          }
+          if (ch === '"' && next === '"') { field += '"'; i++; }
+          else if (ch === '"') inQuotes = false;
+          else field += ch;
+        } else if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === ',') {
+          row.push(field); field = '';
+        } else if (ch === '\r' && next === '\n') {
+          row.push(field); rows.push(row); row = []; field = ''; i++;
+        } else if (ch === '\n' || ch === '\r') {
+          row.push(field); rows.push(row); row = []; field = '';
         } else {
-          if (ch === '"') {
-            inQuotes = true;
-          } else if (ch === ',') {
-            row.push(field);
-            field = '';
-          } else if (ch === '\r' && next === '\n') {
-            row.push(field);
-            rows.push(row);
-            row = [];
-            field = '';
-            i++;
-          } else if (ch === '\n' || ch === '\r') {
-            row.push(field);
-            rows.push(row);
-            row = [];
-            field = '';
-          } else {
-            field += ch;
-          }
+          field += ch;
         }
       }
-      if (field.length > 0 || row.length > 0) {
-        row.push(field);
-        rows.push(row);
-      }
+      if (field.length > 0 || row.length > 0) { row.push(field); rows.push(row); }
       if (rows.length < 2) return [];
-      const headers = rows[0].map(h => h.replace(/^\uFEFF/, '').trim().toLowerCase());
-      const records = [];
-      for (let r = 1; r < rows.length; r++) {
-        const cols = rows[r];
-        if (cols.every(c => !c || !c.trim())) continue;
+
+      const headers = rows[0].map((h) => h.replace(/^\uFEFF/, '').trim().toLowerCase());
+      return rows.slice(1).reduce((acc, cols) => {
+        if (cols.every((c) => !c || !c.trim())) return acc;
         const obj = {};
-        headers.forEach((h, idx) => {
-          if (h) obj[h] = cols[idx] !== undefined ? cols[idx] : '';
-        });
-        records.push(obj);
-      }
-      return records;
+        headers.forEach((h, idx) => { if (h) obj[h] = cols[idx] !== undefined ? cols[idx] : ''; });
+        acc.push(obj);
+        return acc;
+      }, []);
     }
 
     async function fetchMainSheetRecords() {
-      const mainHints = ['title', 'ชื่อเรื่อง'];
       try {
-        const rows = await fetchViaJSONP(CONFIG.SHEET_ID, '', mainHints);
-        if (rows && rows.length > 0) return rows;
+        const rows = await fetchViaJSONP(CONFIG.SHEET_ID, '', ['title', 'ชื่อเรื่อง']);
+        if (rows.length > 0) return rows;
       } catch (jsonpErr) {
         if (!CONFIG.CSV_FALLBACK_URL) throw jsonpErr;
         try {
           const res = await fetch(CONFIG.CSV_FALLBACK_URL);
           if (!res.ok) throw jsonpErr;
-          const text = await res.text();
-          const csvRows = parseCSV(text);
+          const csvRows = parseCSV(await res.text());
           if (csvRows.length > 0) return csvRows;
         } catch {
           throw jsonpErr;
@@ -900,9 +683,8 @@
     }
 
     async function fetchChapterRecords() {
-      const chapterHints = ['ep', 'chapter', 'ตอน', 'เลขตอน', 'pages', 'content', 'เนื้อหา'];
       try {
-        const rows = await fetchViaJSONP(CONFIG.SHEET_ID, CONFIG.CHAPTERS_SHEET_NAME, chapterHints);
+        const rows = await fetchViaJSONP(CONFIG.SHEET_ID, CONFIG.CHAPTERS_SHEET_NAME, ['ep', 'chapter', 'ตอน', 'เลขตอน', 'pages', 'content', 'เนื้อหา']);
         return Array.isArray(rows) ? rows : [];
       } catch {
         return [];
@@ -918,23 +700,17 @@
         if (!titleRaw || (!epRaw && !cleanText(pagesRaw))) return;
 
         const key = normalizeTitleKey(titleRaw);
-        const epLabel = formatEpisodeLabel(epRaw || String(rowIndex + 1));
-        const epNum = extractChapterNumber(epRaw, rowIndex);
-        const epTitle = cleanText(row.ep_title || row['ชื่อตอน']);
-        const content = parseChapterContent(pagesRaw);
-
         if (!map.has(key)) map.set(key, []);
         map.get(key).push({
-          epRaw: epRaw,
-          epLabel: epLabel,
-          epNum: epNum,
-          epTitle: epTitle,
-          content: content,
-          rowIndex: rowIndex,
+          epLabel: formatEpisodeLabel(epRaw || String(rowIndex + 1)),
+          epNum: extractChapterNumber(epRaw, rowIndex),
+          epTitle: cleanText(row.ep_title || row['ชื่อตอน']),
+          content: parseChapterContent(pagesRaw),
+          rowIndex,
         });
       });
 
-      for (const [, list] of map.entries()) {
+      for (const list of map.values()) {
         list.sort((a, b) => (a.epNum - b.epNum) || (a.rowIndex - b.rowIndex));
       }
       return map;
@@ -944,37 +720,21 @@
       const typeBadge = item.type
         ? '<span class="mb-2 rounded-full bg-white/85 px-2.5 py-0.5 text-[10px] font-semibold text-purple-700 shadow-sm">' + escapeHTML(item.type) + '</span>'
         : '';
-      return (
-        '<div class="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-pink-100 via-yellow-50 to-purple-100 p-4 text-center">' +
-          typeBadge +
-          '<span class="text-xs font-semibold text-ink clamp-3">' + escapeHTML(item.title) + '</span>' +
-        '</div>'
-      );
+      return '<div class="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-pink-100 via-yellow-50 to-purple-100 p-4 text-center">' +
+        typeBadge + '<span class="text-xs font-semibold text-ink clamp-3">' + escapeHTML(item.title) + '</span></div>';
     }
 
     function renderCoverHTML(item, imgClass) {
-      if (!item.cover_url) {
-        return createCoverFallbackHTML(item);
-      }
-      return (
-        '<img src="' + escapeHTML(item.cover_url) + '"' +
-        ' alt="' + escapeHTML(item.title) + '"' +
-        ' data-cover-idx="' + item.idx + '"' +
-        ' draggable="false"' +
-        ' loading="lazy"' +
-        ' class="h-full w-full object-cover ' + (imgClass || '') + '" />'
-      );
+      if (!item.cover_url) return createCoverFallbackHTML(item);
+      return '<img src="' + escapeHTML(item.cover_url) + '" alt="' + escapeHTML(item.title) +
+        '" data-cover-idx="' + item.idx + '" draggable="false" loading="lazy" class="h-full w-full object-cover ' + (imgClass || '') + '" />';
     }
 
     function attachImageFallbackHandlers(rootEl) {
-      const imgs = rootEl.querySelectorAll('img[data-cover-idx]');
-      imgs.forEach(img => {
+      rootEl.querySelectorAll('img[data-cover-idx]').forEach((img) => {
         img.addEventListener('error', () => {
-          const idx = parseInt(img.dataset.coverIdx, 10);
-          const item = allItems[idx];
-          if (item && img.parentElement) {
-            img.parentElement.innerHTML = createCoverFallbackHTML(item);
-          }
+          const item = allItems[parseInt(img.dataset.coverIdx, 10)];
+          if (item && img.parentElement) img.parentElement.innerHTML = createCoverFallbackHTML(item);
         });
       });
     }
@@ -991,53 +751,40 @@
       }
 
       try {
-        const [rows, chapterRows] = await Promise.all([
-          fetchMainSheetRecords(),
-          fetchChapterRecords(),
-        ]);
+        const [rows, chapterRows] = await Promise.all([fetchMainSheetRecords(), fetchChapterRecords()]);
+        const chaptersMap = buildChaptersMap(chapterRows);
 
-        chaptersByTitle = buildChaptersMap(chapterRows);
+        const rawItems = rows.map((row, rowIndex) => {
+          const title = cleanText(row.title || row['ชื่อเรื่อง']);
+          if (!title) return null;
 
-        const rawItems = rows
-          .map((row, rowIndex) => {
-            const title = cleanText(row.title || row['ชื่อเรื่อง']);
-            if (!title) return null;
+          const genresRaw = cleanText(row.genres || row.genre || row['แนวเรื่อง']);
+          const dateObj = parseDateValue(row.updated_at || row['วันที่อัปเดต']);
+          const statusInfo = classifyStatus(row.status || row['สถานะ']);
+          const chapters = chaptersMap.get(normalizeTitleKey(title)) || [];
+          const latestEp = formatEpisodeLabel(row.latest_ep || row.ep || row['ตอนล่าสุด']) ||
+            (chapters.length > 0 ? chapters[chapters.length - 1].epLabel : '');
 
-            const genresRaw = cleanText(row.genres || row.genre || row['แนวเรื่อง']);
-            const genres = genresRaw
-              ? genresRaw.split(/,|\/|·/).map(g => cleanText(g)).filter(Boolean)
-              : [];
-
-            const dateObj = parseDateValue(row.updated_at || row['วันที่อัปเดต']);
-            const statusInfo = classifyStatus(row.status || row['สถานะ']);
-            const chapters = chaptersByTitle.get(normalizeTitleKey(title)) || [];
-
-            let latestEp = formatEpisodeLabel(row.latest_ep || row.ep || row['ตอนล่าสุด']);
-            if (!latestEp && chapters.length > 0) {
-              latestEp = chapters[chapters.length - 1].epLabel;
-            }
-
-            return {
-              key: title,
-              title: title,
-              en_title: cleanText(row.en_title || row['ชื่ออังกฤษ']),
-              type: cleanText(row.type || row['ประเภท']),
-              statusKey: statusInfo.key,
-              statusLabel: statusInfo.label,
-              statusClass: statusInfo.badgeClass,
-              latest_ep: latestEp,
-              update_day: cleanText(row.update_day || row['วันอัปเดต']),
-              genres: genres,
-              synopsis: cleanText(row.synopsis || row['เรื่องย่อ']).replace(/\n{3,}/g, '\n\n'),
-              cover_url: normalizeImageUrl(row.cover_url || row.cover || row['รูปปก']),
-              read_links: parseReadLinks(row.read_links || row.links || row['ลิงก์อ่าน']),
-              chapters: chapters,
-              updated_at_date: dateObj,
-              updated_at_ts: dateObj ? dateObj.getTime() : 0,
-              rowIndex: rowIndex,
-            };
-          })
-          .filter(Boolean);
+          return {
+            key: title,
+            title,
+            en_title: cleanText(row.en_title || row['ชื่ออังกฤษ']),
+            type: cleanText(row.type || row['ประเภท']),
+            statusKey: statusInfo.key,
+            statusLabel: statusInfo.label,
+            statusClass: statusInfo.badgeClass,
+            latest_ep: latestEp,
+            update_day: cleanText(row.update_day || row['วันอัปเดต']),
+            genres: genresRaw ? genresRaw.split(/,|\/|·/).map(cleanText).filter(Boolean) : [],
+            synopsis: cleanText(row.synopsis || row['เรื่องย่อ']).replace(/\n{3,}/g, '\n\n'),
+            cover_url: normalizeImageUrl(row.cover_url || row.cover || row['รูปปก']),
+            read_links: parseReadLinks(row.read_links || row.links || row['ลิงก์อ่าน']),
+            chapters,
+            updated_at_date: dateObj,
+            updated_at_ts: dateObj ? dateObj.getTime() : 0,
+            rowIndex,
+          };
+        }).filter(Boolean);
 
         rawItems.sort((a, b) => (b.updated_at_ts - a.updated_at_ts) || (b.rowIndex - a.rowIndex));
         allItems = rawItems.map((item, idx) => ({ ...item, idx }));
@@ -1049,18 +796,19 @@
         if (isReaderMode) {
           renderReaderFromParams();
         } else {
-          initHomeUI();
+          updateBookmarkCount();
+          renderLatestFeatured();
+          renderStatusTabs();
+          renderExtraFilters();
+          renderCatalog();
           document.getElementById('loading-state').classList.add('hidden');
           document.getElementById('main-content').classList.remove('hidden');
 
           const openParam = urlParams.get('open');
           if (openParam) {
-            const targetKey = normalizeTitleKey(openParam);
-            const found = allItems.find(i => normalizeTitleKey(i.title) === targetKey);
+            const found = allItems.find((i) => normalizeTitleKey(i.title) === normalizeTitleKey(openParam));
             if (found) openModal(found.idx);
-            try {
-              window.history.replaceState({}, '', getBasePath());
-            } catch {}
+            try { window.history.replaceState({}, '', getBasePath()); } catch {}
           }
         }
       } catch (err) {
@@ -1077,23 +825,13 @@
       }
     }
 
-    function initHomeUI() {
-      updateBookmarkCount();
-      renderLatestFeatured();
-      renderStatusTabs();
-      renderExtraFilters();
-      renderCatalog();
-    }
-
     function renderReaderFromParams() {
       const titleParam = urlParams.get('title') || '';
       const epParam = parseInt(urlParams.get('ep') || '0', 10);
-      const targetKey = normalizeTitleKey(titleParam);
-      const item = allItems.find(i => normalizeTitleKey(i.title) === targetKey);
+      const item = allItems.find((i) => normalizeTitleKey(i.title) === normalizeTitleKey(titleParam));
 
       document.getElementById('reader-loading').classList.add('hidden');
-
-      if (!item || !item.chapters || !item.chapters[epParam]) {
+      if (!item || !item.chapters[epParam]) {
         document.getElementById('reader-error').classList.remove('hidden');
         document.getElementById('reader-error-detail').textContent = 'ไม่พบข้อมูลตอนที่ต้องการอ่านใน Google Sheets';
         document.getElementById('reader-error-home').href = getBasePath();
@@ -1115,8 +853,7 @@
       document.getElementById('reader-heading').textContent = item.title;
       document.getElementById('reader-subheading').textContent = ch.epLabel + (ch.epTitle ? ' — ' + ch.epTitle : '');
 
-      const selectEl = document.getElementById('reader-chapter-select');
-      selectEl.innerHTML = item.chapters.map((c, idx) =>
+      document.getElementById('reader-chapter-select').innerHTML = item.chapters.map((c, idx) =>
         '<option value="' + idx + '"' + (idx === epParam ? ' selected' : '') + '>' +
           escapeHTML(c.epLabel + (c.epTitle ? ' ' + c.epTitle : '')) +
         '</option>'
@@ -1132,18 +869,15 @@
         fontControls.classList.add('hidden');
         fontControls.classList.remove('flex');
         contentArea.innerHTML =
-          '<div class="mx-auto max-w-3xl overflow-hidden rounded-2xl bg-white shadow-md select-none">' +
+          '<div class="mx-auto max-w-3xl overflow-hidden rounded-2xl bg-white shadow-md">' +
             ch.content.images.map((src, pIdx) =>
-              '<img src="' + escapeHTML(src) + '"' +
-              ' alt="' + escapeHTML(item.title + ' ' + ch.epLabel + ' หน้า ' + (pIdx + 1)) + '"' +
-              ' data-page-num="' + (pIdx + 1) + '"' +
-              ' draggable="false"' +
-              ' loading="' + (pIdx < 3 ? 'eager' : 'lazy') + '"' +
-              ' class="protected-manga-img block w-full h-auto select-none" />'
+              '<img src="' + escapeHTML(src) + '" alt="' + escapeHTML(item.title + ' ' + ch.epLabel + ' หน้า ' + (pIdx + 1)) +
+              '" data-page-num="' + (pIdx + 1) + '" draggable="false" loading="' + (pIdx < 3 ? 'eager' : 'lazy') +
+              '" class="block w-full h-auto" />'
             ).join('') +
           '</div>';
 
-        contentArea.querySelectorAll('img[data-page-num]').forEach(img => {
+        contentArea.querySelectorAll('img[data-page-num]').forEach((img) => {
           img.addEventListener('error', () => {
             const box = document.createElement('div');
             box.className = 'border-b border-pink-100 bg-pink-50/60 py-10 text-center text-xs text-inkSoft';
@@ -1155,16 +889,13 @@
         fontControls.classList.remove('hidden');
         fontControls.classList.add('flex');
         contentArea.innerHTML =
-          '<article id="novel-text-box" style="font-size:' + novelFontSize + 'px;" class="mx-auto max-w-3xl rounded-3xl border border-pink-100 bg-white p-6 sm:p-10 shadow-sm whitespace-pre-line leading-8 text-inkDark select-none">' +
+          '<article id="novel-text-box" style="font-size:' + novelFontSize + 'px;" class="mx-auto max-w-3xl rounded-3xl border border-pink-100 bg-white p-6 sm:p-10 shadow-sm whitespace-pre-line leading-8 text-inkDark">' +
             escapeHTML(ch.content.text) +
           '</article>';
       } else {
         fontControls.classList.add('hidden');
         fontControls.classList.remove('flex');
-        contentArea.innerHTML =
-          '<div class="mx-auto max-w-3xl rounded-3xl border border-pink-100 bg-white p-10 text-center text-sm text-inkSoft shadow-sm">' +
-            'ยังไม่มีเนื้อหาในตอนนี้' +
-          '</div>';
+        contentArea.innerHTML = '<div class="mx-auto max-w-3xl rounded-3xl border border-pink-100 bg-white p-10 text-center text-sm text-inkSoft shadow-sm">ยังไม่มีเนื้อหาในตอนนี้</div>';
       }
 
       document.getElementById('reader-body').classList.remove('hidden');
@@ -1179,25 +910,9 @@
       }
 
       const relDate = formatRelativeThaiDate(item.updated_at_date);
-      const enTitleHTML = item.en_title
-        ? '<p class="mt-0.5 text-xs sm:text-sm text-inkSoft">' + escapeHTML(item.en_title) + '</p>'
-        : '';
-      const synopsisHTML = item.synopsis
-        ? '<p class="text-sm leading-relaxed text-inkDark clamp-3 max-w-2xl">' + escapeHTML(item.synopsis) + '</p>'
-        : '';
-      const genresHTML = item.genres.length
-        ? '<div class="flex flex-wrap justify-center sm:justify-start gap-1.5">' +
-            item.genres.slice(0, 6).map(g =>
-              '<span class="rounded-full border border-purple-100 bg-white px-2.5 py-0.5 text-xs text-purple-700">#' + escapeHTML(g) + '</span>'
-            ).join('') +
-          '</div>'
-        : '';
       const metaParts = [];
       if (item.update_day) metaParts.push('🗓 อัปเดตทุกวัน' + escapeHTML(item.update_day));
       if (relDate) metaParts.push('🕒 ' + escapeHTML(relDate));
-      const metaHTML = metaParts.length
-        ? '<div class="flex flex-wrap justify-center sm:justify-start gap-x-4 gap-y-1 text-xs text-inkSoft">' + metaParts.map(m => '<span>' + m + '</span>').join('') + '</div>'
-        : '';
 
       container.innerHTML =
         '<div class="relative z-10 flex flex-col items-center gap-6 p-5 sm:flex-row sm:p-8">' +
@@ -1213,15 +928,13 @@
             '</div>' +
             '<div>' +
               '<h3 class="text-xl font-bold leading-snug text-inkDark sm:text-2xl">' + escapeHTML(item.title) + '</h3>' +
-              enTitleHTML +
+              (item.en_title ? '<p class="mt-0.5 text-xs sm:text-sm text-inkSoft">' + escapeHTML(item.en_title) + '</p>' : '') +
             '</div>' +
-            metaHTML +
-            synopsisHTML +
-            genresHTML +
+            (metaParts.length ? '<div class="flex flex-wrap justify-center sm:justify-start gap-x-4 gap-y-1 text-xs text-inkSoft">' + metaParts.map((m) => '<span>' + m + '</span>').join('') + '</div>' : '') +
+            (item.synopsis ? '<p class="text-sm leading-relaxed text-inkDark clamp-3 max-w-2xl">' + escapeHTML(item.synopsis) + '</p>' : '') +
+            (item.genres.length ? '<div class="flex flex-wrap justify-center sm:justify-start gap-1.5">' + item.genres.slice(0, 6).map((g) => '<span class="rounded-full border border-purple-100 bg-white px-2.5 py-0.5 text-xs text-purple-700">#' + escapeHTML(g) + '</span>').join('') + '</div>' : '') +
             '<div class="flex flex-wrap items-center justify-center gap-2 pt-1 sm:justify-start">' +
-              '<button type="button" data-open-idx="' + item.idx + '" class="btn-pastel inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-pink-300/50 transition hover:scale-[1.02]">' +
-                'ดูรายละเอียด & อ่านตอน →' +
-              '</button>' +
+              '<button type="button" data-open-idx="' + item.idx + '" class="btn-pastel inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-pink-300/50 transition hover:scale-[1.02]">ดูรายละเอียด & อ่านตอน →</button>' +
             '</div>' +
           '</div>' +
         '</div>';
@@ -1230,141 +943,88 @@
     }
 
     function renderStatusTabs() {
-      const container = document.getElementById('status-tabs');
       const counts = {
         all: allItems.length,
-        ongoing: allItems.filter(i => i.statusKey === 'ongoing').length,
-        season: allItems.filter(i => i.statusKey === 'season').length,
-        completed: allItems.filter(i => i.statusKey === 'completed').length,
+        ongoing: allItems.filter((i) => i.statusKey === 'ongoing').length,
+        season: allItems.filter((i) => i.statusKey === 'season').length,
+        completed: allItems.filter((i) => i.statusKey === 'completed').length,
+      };
+      const styles = {
+        all: ['btn-pastel text-white shadow-md shadow-pink-200 border-transparent', 'bg-white text-ink border-purple-200/80 hover:bg-pink-50'],
+        ongoing: ['bg-pink-400 text-white shadow-md shadow-pink-200 border-transparent', 'bg-pink-50/80 text-pink-700 border-pink-200/80 hover:bg-pink-100'],
+        season: ['bg-yellow-300 text-amber-950 shadow-md shadow-yellow-200 border-yellow-400', 'bg-yellow-50/90 text-amber-800 border-yellow-200 hover:bg-yellow-100'],
+        completed: ['bg-purple-400 text-white shadow-md shadow-purple-200 border-transparent', 'bg-purple-50/80 text-purple-700 border-purple-200/80 hover:bg-purple-100'],
       };
 
-      const activeStyles = {
-        all: 'btn-pastel text-white shadow-md shadow-pink-200 border-transparent',
-        ongoing: 'bg-pink-400 text-white shadow-md shadow-pink-200 border-transparent',
-        season: 'bg-yellow-300 text-amber-950 shadow-md shadow-yellow-200 border-yellow-400',
-        completed: 'bg-purple-400 text-white shadow-md shadow-purple-200 border-transparent',
-      };
-
-      const inactiveStyles = {
-        all: 'bg-white text-ink border-purple-200/80 hover:bg-pink-50',
-        ongoing: 'bg-pink-50/80 text-pink-700 border-pink-200/80 hover:bg-pink-100',
-        season: 'bg-yellow-50/90 text-amber-800 border-yellow-200 hover:bg-yellow-100',
-        completed: 'bg-purple-50/80 text-purple-700 border-purple-200/80 hover:bg-purple-100',
-      };
-
-      container.innerHTML = STATUS_TABS.map(tab => {
+      document.getElementById('status-tabs').innerHTML = STATUS_TABS.map((tab) => {
         const isActive = !filters.onlyBookmarks && filters.statusKey === tab.key;
-        const cls = isActive ? activeStyles[tab.key] : inactiveStyles[tab.key];
-        const countBadgeClass = isActive ? 'bg-white/30 text-current' : 'bg-white/90 text-current';
-        return (
-          '<button type="button" data-status-key="' + tab.key + '" class="flex shrink-0 items-center gap-2 rounded-2xl border px-4 py-2 text-xs sm:text-sm font-semibold transition ' + cls + '">' +
-            '<span>' + tab.label + '</span>' +
-            '<span class="rounded-full px-2 py-0.5 text-[11px] font-bold ' + countBadgeClass + '">' + counts[tab.key] + '</span>' +
-          '</button>'
-        );
+        return '<button type="button" data-status-key="' + tab.key + '" class="flex shrink-0 items-center gap-2 rounded-2xl border px-4 py-2 text-xs sm:text-sm font-semibold transition ' + styles[tab.key][isActive ? 0 : 1] + '">' +
+          '<span>' + tab.label + '</span>' +
+          '<span class="rounded-full px-2 py-0.5 text-[11px] font-bold ' + (isActive ? 'bg-white/30' : 'bg-white/90') + '">' + counts[tab.key] + '</span>' +
+        '</button>';
       }).join('');
     }
 
     function renderExtraFilters() {
-      const types = [...new Set(allItems.map(i => i.type).filter(Boolean))];
+      const types = [...new Set(allItems.map((i) => i.type).filter(Boolean))];
       const typesWrap = document.getElementById('filter-types-wrap');
+      typesWrap.classList.toggle('hidden', types.length <= 1);
       if (types.length > 1) {
-        typesWrap.classList.remove('hidden');
-        const allTypes = ['ทั้งหมด', ...types];
-        document.getElementById('filter-types').innerHTML = allTypes.map(t => {
-          const active = filters.type === t;
-          return (
-            '<button type="button" data-filter-type="' + escapeHTML(t) + '" class="rounded-xl px-3 py-1.5 text-xs font-medium transition ' +
-              (active ? 'bg-pink-400 text-white shadow-sm' : 'bg-pink-50 text-inkSoft hover:bg-pink-100') +
-            '">' + escapeHTML(t) + '</button>'
-          );
-        }).join('');
-      } else {
-        typesWrap.classList.add('hidden');
+        document.getElementById('filter-types').innerHTML = ['ทั้งหมด', ...types].map((t) =>
+          '<button type="button" data-filter-type="' + escapeHTML(t) + '" class="rounded-xl px-3 py-1.5 text-xs font-medium transition ' +
+            (filters.type === t ? 'bg-pink-400 text-white shadow-sm' : 'bg-pink-50 text-inkSoft hover:bg-pink-100') + '">' + escapeHTML(t) + '</button>'
+        ).join('');
       }
 
-      const hasDays = allItems.some(i => Boolean(i.update_day));
-      const daysWrap = document.getElementById('filter-days-wrap');
+      const hasDays = allItems.some((i) => Boolean(i.update_day));
+      document.getElementById('filter-days-wrap').classList.toggle('hidden', !hasDays);
       if (hasDays) {
-        daysWrap.classList.remove('hidden');
-        document.getElementById('filter-days').innerHTML = WEEK_DAYS.map(day => {
-          const active = filters.day === day;
-          return (
-            '<button type="button" data-filter-day="' + day + '" class="rounded-xl px-3 py-1.5 text-xs font-medium transition ' +
-              (active ? 'bg-yellow-300 text-amber-950 font-semibold shadow-sm' : 'bg-yellow-50 text-inkSoft hover:bg-yellow-100') +
-            '">' + day + '</button>'
-          );
-        }).join('');
-      } else {
-        daysWrap.classList.add('hidden');
+        document.getElementById('filter-days').innerHTML = WEEK_DAYS.map((day) =>
+          '<button type="button" data-filter-day="' + day + '" class="rounded-xl px-3 py-1.5 text-xs font-medium transition ' +
+            (filters.day === day ? 'bg-yellow-300 text-amber-950 font-semibold shadow-sm' : 'bg-yellow-50 text-inkSoft hover:bg-yellow-100') + '">' + day + '</button>'
+        ).join('');
       }
 
-      const allGenres = [...new Set(allItems.flatMap(i => i.genres))].sort((a, b) => a.localeCompare(b, 'th'));
-      const genresWrap = document.getElementById('filter-genres-wrap');
+      const allGenres = [...new Set(allItems.flatMap((i) => i.genres))].sort((a, b) => a.localeCompare(b, 'th'));
+      document.getElementById('filter-genres-wrap').classList.toggle('hidden', allGenres.length === 0);
       if (allGenres.length > 0) {
-        genresWrap.classList.remove('hidden');
-        document.getElementById('filter-genres').innerHTML = allGenres.map(g => {
-          const active = filters.genres.has(g);
-          return (
-            '<button type="button" data-filter-genre="' + escapeHTML(g) + '" class="rounded-xl px-3 py-1.5 text-xs font-medium transition ' +
-              (active ? 'bg-purple-400 text-white shadow-sm' : 'bg-purple-50 text-inkSoft hover:bg-purple-100') +
-            '">' + escapeHTML(g) + '</button>'
-          );
-        }).join('');
-      } else {
-        genresWrap.classList.add('hidden');
+        document.getElementById('filter-genres').innerHTML = allGenres.map((g) =>
+          '<button type="button" data-filter-genre="' + escapeHTML(g) + '" class="rounded-xl px-3 py-1.5 text-xs font-medium transition ' +
+            (filters.genres.has(g) ? 'bg-purple-400 text-white shadow-sm' : 'bg-purple-50 text-inkSoft hover:bg-purple-100') + '">' + escapeHTML(g) + '</button>'
+        ).join('');
       }
 
-      const activeExtraCount =
-        (filters.type !== 'ทั้งหมด' ? 1 : 0) +
-        (filters.day !== 'ทุกวัน' ? 1 : 0) +
-        filters.genres.size;
+      const count = (filters.type !== 'ทั้งหมด' ? 1 : 0) + (filters.day !== 'ทุกวัน' ? 1 : 0) + filters.genres.size;
       const badge = document.getElementById('extra-filter-badge');
-      badge.textContent = activeExtraCount;
-      badge.classList.toggle('hidden', activeExtraCount === 0);
+      badge.textContent = count;
+      badge.classList.toggle('hidden', count === 0);
     }
 
     function renderCatalog() {
       const sortMode = document.getElementById('sort-select').value;
       const q = filters.search.trim().toLowerCase();
 
-      let list = allItems.filter(item => {
+      const list = allItems.filter((item) => {
         if (filters.onlyBookmarks && !bookmarks.includes(item.key)) return false;
         if (!filters.onlyBookmarks && filters.statusKey !== 'all' && item.statusKey !== filters.statusKey) return false;
         if (filters.type !== 'ทั้งหมด' && item.type !== filters.type) return false;
         if (filters.day !== 'ทุกวัน' && !item.update_day.includes(filters.day)) return false;
-        if (filters.genres.size > 0) {
-          for (const g of filters.genres) {
-            if (!item.genres.includes(g)) return false;
-          }
-        }
-        if (q) {
-          const hay = (item.title + ' ' + item.en_title + ' ' + item.genres.join(' ')).toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
+        for (const g of filters.genres) { if (!item.genres.includes(g)) return false; }
+        if (q && !(item.title + ' ' + item.en_title + ' ' + item.genres.join(' ')).toLowerCase().includes(q)) return false;
         return true;
       });
 
-      if (sortMode === 'title') {
-        list.sort((a, b) => a.title.localeCompare(b.title, 'th'));
-      } else {
-        list.sort((a, b) => (b.updated_at_ts - a.updated_at_ts) || (b.rowIndex - a.rowIndex));
-      }
+      list.sort(sortMode === 'title'
+        ? (a, b) => a.title.localeCompare(b.title, 'th')
+        : (a, b) => (b.updated_at_ts - a.updated_at_ts) || (b.rowIndex - a.rowIndex)
+      );
 
-      const headingMap = {
-        all: 'เรื่องทั้งหมด',
-        ongoing: 'เรื่องที่กำลังแปลอยู่',
-        season: 'เรื่องที่จบซีซั่น / จบเล่ม',
-        completed: 'เรื่องที่แปลจบแล้ว',
-      };
-      document.getElementById('catalog-heading').textContent = filters.onlyBookmarks
-        ? 'รายการที่บันทึกไว้'
-        : (headingMap[filters.statusKey] || 'เรื่องทั้งหมด');
+      const headingMap = { all: 'เรื่องทั้งหมด', ongoing: 'เรื่องที่กำลังแปลอยู่', season: 'เรื่องที่จบซีซั่น / จบเล่ม', completed: 'เรื่องที่แปลจบแล้ว' };
+      document.getElementById('catalog-heading').textContent = filters.onlyBookmarks ? 'รายการที่บันทึกไว้' : (headingMap[filters.statusKey] || 'เรื่องทั้งหมด');
       document.getElementById('filtered-count').textContent = list.length + ' เรื่อง';
 
       const grid = document.getElementById('catalog-grid');
       const empty = document.getElementById('empty-state');
-
       if (list.length === 0) {
         grid.innerHTML = '';
         empty.classList.remove('hidden');
@@ -1372,27 +1032,15 @@
       }
 
       empty.classList.add('hidden');
-      grid.innerHTML = list.map(item => {
+      grid.innerHTML = list.map((item) => {
         const isSaved = bookmarks.includes(item.key);
-        const enTitleHTML = item.en_title
-          ? '<p class="mt-0.5 truncate text-[11px] text-inkSoft">' + escapeHTML(item.en_title) + '</p>'
-          : '';
         const genreText = item.genres.slice(0, 2).join(' · ');
-        const footerMetaHTML = (genreText || item.update_day)
-          ? '<div class="mt-2 flex items-center justify-between gap-1 text-[11px] text-inkSoft">' +
-              (genreText ? '<span class="truncate">' + escapeHTML(genreText) + '</span>' : '<span></span>') +
-              (item.update_day ? '<span class="shrink-0 rounded-md bg-purple-50 px-1.5 py-0.5 text-[10px] font-medium text-purple-700">' + escapeHTML(item.update_day) + '</span>' : '') +
-            '</div>'
-          : '';
-
         return (
           '<article class="group relative flex flex-col overflow-hidden rounded-2xl border border-pink-100 bg-white/95 shadow-md shadow-purple-100/50 transition hover:-translate-y-1 hover:border-pink-300 hover:shadow-xl hover:shadow-pink-200/50">' +
             '<div data-open-idx="' + item.idx + '" class="relative aspect-[2/3] cursor-pointer overflow-hidden bg-pink-50">' +
               renderCoverHTML(item, 'transition duration-300 group-hover:scale-105') +
               (item.type ? '<span class="absolute left-2 top-2 rounded-lg bg-white/90 px-2 py-0.5 text-[10px] font-semibold text-purple-700 shadow-sm backdrop-blur-sm">' + escapeHTML(item.type) + '</span>' : '') +
-              '<button type="button" data-bookmark-idx="' + item.idx + '" class="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-xs shadow-sm backdrop-blur-sm transition hover:scale-110 ' + (isSaved ? 'text-pink-500' : 'text-purple-300 hover:text-pink-400') + '" title="' + (isSaved ? 'เอาออกจากรายการที่บันทึก' : 'บันทึกไว้ดูทีหลัง') + '">' +
-                (isSaved ? '★' : '☆') +
-              '</button>' +
+              '<button type="button" data-bookmark-idx="' + item.idx + '" class="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-xs shadow-sm backdrop-blur-sm transition hover:scale-110 ' + (isSaved ? 'text-pink-500' : 'text-purple-300 hover:text-pink-400') + '" title="' + (isSaved ? 'เอาออกจากรายการที่บันทึก' : 'บันทึกไว้ดูทีหลัง') + '">' + (isSaved ? '★' : '☆') + '</button>' +
               '<div class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-1 bg-gradient-to-t from-purple-950/80 via-purple-950/30 to-transparent p-2.5 pt-8">' +
                 (item.latest_ep ? '<span class="rounded-lg bg-yellow-200 px-2 py-0.5 text-[11px] font-bold text-amber-950 shadow-sm">' + escapeHTML(item.latest_ep) + '</span>' : '<span></span>') +
                 '<span class="rounded-lg border px-1.5 py-0.5 text-[10px] font-semibold shadow-sm ' + item.statusClass + '">' + escapeHTML(item.statusLabel) + '</span>' +
@@ -1401,9 +1049,14 @@
             '<div data-open-idx="' + item.idx + '" class="flex flex-1 cursor-pointer flex-col justify-between p-3">' +
               '<div>' +
                 '<h3 class="text-sm font-semibold leading-snug text-ink group-hover:text-pinkDeep clamp-2 transition">' + escapeHTML(item.title) + '</h3>' +
-                enTitleHTML +
+                (item.en_title ? '<p class="mt-0.5 truncate text-[11px] text-inkSoft">' + escapeHTML(item.en_title) + '</p>' : '') +
               '</div>' +
-              footerMetaHTML +
+              ((genreText || item.update_day)
+                ? '<div class="mt-2 flex items-center justify-between gap-1 text-[11px] text-inkSoft">' +
+                    '<span class="truncate">' + escapeHTML(genreText) + '</span>' +
+                    (item.update_day ? '<span class="shrink-0 rounded-md bg-purple-50 px-1.5 py-0.5 text-[10px] font-medium text-purple-700">' + escapeHTML(item.update_day) + '</span>' : '') +
+                  '</div>'
+                : '') +
             '</div>' +
           '</article>'
         );
@@ -1412,57 +1065,27 @@
       attachImageFallbackHandlers(grid);
     }
 
-    // หน้าต่างรายละเอียดเรื่อง (ไม่มีโฆษณา + รายชื่อตอนเรียงบรรทัดลงมา)
     function openModal(idx) {
       const item = allItems[idx];
       if (!item) return;
 
       const isSaved = bookmarks.includes(item.key);
       const relDate = formatRelativeThaiDate(item.updated_at_date);
-
-      const enTitleHTML = item.en_title
-        ? '<p class="mt-0.5 text-sm text-inkSoft">' + escapeHTML(item.en_title) + '</p>'
-        : '';
-
       const metaItems = [];
       if (item.update_day) metaItems.push('<span>🗓 อัปเดต: <strong class="text-inkDark">' + escapeHTML(item.update_day) + '</strong></span>');
       if (relDate) metaItems.push('<span>🕒 ล่าสุด: <strong class="text-inkDark">' + escapeHTML(relDate) + '</strong></span>');
-      const metaHTML = metaItems.length
-        ? '<div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-inkSoft">' + metaItems.join('') + '</div>'
-        : '';
-
-      const genresHTML = item.genres.length
-        ? '<div class="flex flex-wrap gap-1.5 pt-1">' +
-            item.genres.map(g => '<span class="rounded-full border border-pink-200 bg-white px-2.5 py-0.5 text-xs font-medium text-pink-600">#' + escapeHTML(g) + '</span>').join('') +
-          '</div>'
-        : '';
-
-      const synopsisHTML = item.synopsis
-        ? '<div class="mt-5 rounded-2xl border border-pink-200/80 bg-white p-4 sm:p-5 shadow-sm">' +
-            '<div class="mb-2 flex items-center gap-2">' +
-              '<span class="h-4 w-1.5 rounded-full bg-gradient-to-b from-pink-400 to-purple-400"></span>' +
-              '<h4 class="text-sm font-bold text-inkDark">เรื่องย่อ</h4>' +
-            '</div>' +
-            '<p class="whitespace-pre-line text-sm sm:text-[15px] leading-7 text-inkDark">' + escapeHTML(item.synopsis) + '</p>' +
-          '</div>'
-        : '';
 
       const chaptersHTML = item.chapters.length > 0
         ? '<div class="mt-5 border-t border-pink-100 pt-4">' +
             '<div class="mb-2.5 flex items-center justify-between">' +
-              '<div class="flex items-center gap-2">' +
-                '<span class="h-4 w-1.5 rounded-full bg-gradient-to-b from-purple-400 to-pink-400"></span>' +
-                '<h4 class="text-sm font-bold text-inkDark">รายการตอน</h4>' +
-              '</div>' +
+              '<div class="flex items-center gap-2"><span class="h-4 w-1.5 rounded-full bg-gradient-to-b from-purple-400 to-pink-400"></span><h4 class="text-sm font-bold text-inkDark">รายการตอน</h4></div>' +
               '<span class="rounded-full bg-purple-100 px-2.5 py-0.5 text-[11px] font-semibold text-purple-700">' + item.chapters.length + ' ตอน</span>' +
             '</div>' +
             '<div class="flex flex-col gap-2">' +
               item.chapters.map((ch, chIdx) =>
                 '<a href="' + escapeHTML(buildChapterUrl(item.title, chIdx)) + '" class="flex w-full items-center justify-between gap-3 rounded-2xl border border-purple-100 bg-white px-4 py-3 text-left shadow-sm transition hover:border-pink-300 hover:bg-pink-50/70">' +
-                  '<div class="min-w-0 flex-1">' +
-                    '<span class="text-sm font-bold text-inkDark">' + escapeHTML(ch.epLabel) + '</span>' +
-                    (ch.epTitle ? '<span class="ml-2 text-xs sm:text-sm text-inkSoft">' + escapeHTML(ch.epTitle) + '</span>' : '') +
-                  '</div>' +
+                  '<div class="min-w-0 flex-1"><span class="text-sm font-bold text-inkDark">' + escapeHTML(ch.epLabel) + '</span>' +
+                  (ch.epTitle ? '<span class="ml-2 text-xs sm:text-sm text-inkSoft">' + escapeHTML(ch.epTitle) + '</span>' : '') + '</div>' +
                   '<span class="shrink-0 rounded-xl bg-pink-100 px-3 py-1 text-xs font-semibold text-pink-700">อ่าน →</span>' +
                 '</a>'
               ).join('') +
@@ -1472,35 +1095,25 @@
 
       let externalLinksHTML = '';
       if (item.read_links.length > 0) {
-        const headingText = item.chapters.length > 0 ? 'ช่องทางอ่านเพิ่มเติม' : 'ช่องทางอ่าน';
         externalLinksHTML =
           '<div class="mt-5 border-t border-pink-100 pt-4">' +
-            '<div class="mb-2.5 flex items-center gap-2">' +
-              '<span class="h-4 w-1.5 rounded-full bg-gradient-to-b from-yellow-400 to-pink-400"></span>' +
-              '<h4 class="text-sm font-bold text-inkDark">' + headingText + '</h4>' +
-            '</div>' +
+            '<div class="mb-2.5 flex items-center gap-2"><span class="h-4 w-1.5 rounded-full bg-gradient-to-b from-yellow-400 to-pink-400"></span><h4 class="text-sm font-bold text-inkDark">' + (item.chapters.length > 0 ? 'ช่องทางอ่านเพิ่มเติม' : 'ช่องทางอ่าน') + '</h4></div>' +
             '<div class="grid gap-2.5 sm:grid-cols-2">' +
-              item.read_links.map(link =>
+              item.read_links.map((link) =>
                 '<a href="' + escapeHTML(link.url) + '" target="_blank" rel="noopener noreferrer" class="btn-pastel flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-semibold text-white shadow-md shadow-pink-200 transition hover:scale-[1.01]">' +
-                  '<span>📖 อ่านที่ ' + escapeHTML(link.label) + '</span>' +
-                  '<span>↗</span>' +
+                  '<span>📖 อ่านที่ ' + escapeHTML(link.label) + '</span><span>↗</span>' +
                 '</a>'
               ).join('') +
             '</div>' +
           '</div>';
       } else if (item.chapters.length === 0) {
-        externalLinksHTML =
-          '<div class="mt-5 border-t border-pink-100 pt-4">' +
-            '<p class="rounded-2xl border border-purple-100 bg-white p-3 text-center text-xs text-inkSoft">ยังไม่ได้เพิ่มตอนหรือลิงก์ช่องทางอ่านสำหรับเรื่องนี้</p>' +
-          '</div>';
+        externalLinksHTML = '<div class="mt-5 border-t border-pink-100 pt-4"><p class="rounded-2xl border border-purple-100 bg-white p-3 text-center text-xs text-inkSoft">ยังไม่ได้เพิ่มตอนหรือลิงก์ช่องทางอ่านสำหรับเรื่องนี้</p></div>';
       }
 
       const modalBody = document.getElementById('modal-body');
       modalBody.innerHTML =
         '<div class="flex flex-col gap-5 sm:flex-row">' +
-          '<div class="mx-auto h-64 w-44 shrink-0 overflow-hidden rounded-2xl border-4 border-white bg-pink-50 shadow-lg shadow-purple-200/60 sm:mx-0">' +
-            renderCoverHTML(item, '') +
-          '</div>' +
+          '<div class="mx-auto h-64 w-44 shrink-0 overflow-hidden rounded-2xl border-4 border-white bg-pink-50 shadow-lg shadow-purple-200/60 sm:mx-0">' + renderCoverHTML(item, '') + '</div>' +
           '<div class="flex-1 space-y-3">' +
             '<div class="flex flex-wrap items-center gap-1.5 text-xs">' +
               (item.type ? '<span class="rounded-full bg-purple-100 px-2.5 py-0.5 font-semibold text-purple-700">' + escapeHTML(item.type) + '</span>' : '') +
@@ -1509,21 +1122,23 @@
             '</div>' +
             '<div>' +
               '<h3 class="text-xl font-bold leading-snug text-inkDark">' + escapeHTML(item.title) + '</h3>' +
-              enTitleHTML +
+              (item.en_title ? '<p class="mt-0.5 text-sm text-inkSoft">' + escapeHTML(item.en_title) + '</p>' : '') +
             '</div>' +
-            metaHTML +
-            genresHTML +
-            '<button type="button" data-modal-bookmark-idx="' + item.idx + '" class="inline-flex items-center gap-1.5 rounded-2xl border border-purple-200 bg-white px-3.5 py-2 text-xs font-semibold text-purple-700 hover:border-pink-300 hover:bg-pink-50 transition">' +
-              (isSaved ? '★ บันทึกไว้แล้ว' : '☆ บันทึกไว้ดูทีหลัง') +
-            '</button>' +
+            (metaItems.length ? '<div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-inkSoft">' + metaItems.join('') + '</div>' : '') +
+            (item.genres.length ? '<div class="flex flex-wrap gap-1.5 pt-1">' + item.genres.map((g) => '<span class="rounded-full border border-pink-200 bg-white px-2.5 py-0.5 text-xs font-medium text-pink-600">#' + escapeHTML(g) + '</span>').join('') + '</div>' : '') +
+            '<button type="button" data-modal-bookmark-idx="' + item.idx + '" class="inline-flex items-center gap-1.5 rounded-2xl border border-purple-200 bg-white px-3.5 py-2 text-xs font-semibold text-purple-700 hover:border-pink-300 hover:bg-pink-50 transition">' + (isSaved ? '★ บันทึกไว้แล้ว' : '☆ บันทึกไว้ดูทีหลัง') + '</button>' +
           '</div>' +
         '</div>' +
-        synopsisHTML +
+        (item.synopsis
+          ? '<div class="mt-5 rounded-2xl border border-pink-200/80 bg-white p-4 sm:p-5 shadow-sm">' +
+              '<div class="mb-2 flex items-center gap-2"><span class="h-4 w-1.5 rounded-full bg-gradient-to-b from-pink-400 to-purple-400"></span><h4 class="text-sm font-bold text-inkDark">เรื่องย่อ</h4></div>' +
+              '<p class="whitespace-pre-line text-sm sm:text-[15px] leading-7 text-inkDark">' + escapeHTML(item.synopsis) + '</p>' +
+            '</div>'
+          : '') +
         chaptersHTML +
         externalLinksHTML;
 
       attachImageFallbackHandlers(modalBody);
-
       const modal = document.getElementById('detail-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -1540,12 +1155,8 @@
     function toggleBookmark(idx, refreshModal) {
       const item = allItems[idx];
       if (!item) return;
-      if (bookmarks.includes(item.key)) {
-        bookmarks = bookmarks.filter(k => k !== item.key);
-      } else {
-        bookmarks.push(item.key);
-      }
-      localStorage.setItem('pastel_manga_bookmarks_v4', JSON.stringify(bookmarks));
+      bookmarks = bookmarks.includes(item.key) ? bookmarks.filter((k) => k !== item.key) : [...bookmarks, item.key];
+      try { localStorage.setItem('pastel_manga_bookmarks_v4', JSON.stringify(bookmarks)); } catch {}
       updateBookmarkCount();
       renderCatalog();
       if (refreshModal) openModal(idx);
@@ -1577,25 +1188,16 @@
       renderCatalog();
     }
 
+    // Event Listeners
     document.addEventListener('click', (e) => {
       const bookmarkBtn = e.target.closest('[data-bookmark-idx]');
-      if (bookmarkBtn) {
-        e.stopPropagation();
-        toggleBookmark(parseInt(bookmarkBtn.dataset.bookmarkIdx, 10), false);
-        return;
-      }
+      if (bookmarkBtn) { e.stopPropagation(); return toggleBookmark(parseInt(bookmarkBtn.dataset.bookmarkIdx, 10), false); }
 
       const modalBookmarkBtn = e.target.closest('[data-modal-bookmark-idx]');
-      if (modalBookmarkBtn) {
-        toggleBookmark(parseInt(modalBookmarkBtn.dataset.modalBookmarkIdx, 10), true);
-        return;
-      }
+      if (modalBookmarkBtn) return toggleBookmark(parseInt(modalBookmarkBtn.dataset.modalBookmarkIdx, 10), true);
 
       const openTarget = e.target.closest('[data-open-idx]');
-      if (openTarget) {
-        openModal(parseInt(openTarget.dataset.openIdx, 10));
-        return;
-      }
+      if (openTarget) return openModal(parseInt(openTarget.dataset.openIdx, 10));
 
       const statusBtn = e.target.closest('[data-status-key]');
       if (statusBtn) {
@@ -1603,74 +1205,46 @@
         filters.statusKey = statusBtn.dataset.statusKey;
         updateBookmarkBtnStyle();
         renderStatusTabs();
-        renderCatalog();
-        return;
+        return renderCatalog();
       }
 
       const typeBtn = e.target.closest('[data-filter-type]');
-      if (typeBtn) {
-        filters.type = typeBtn.dataset.filterType;
-        renderExtraFilters();
-        renderCatalog();
-        return;
-      }
+      if (typeBtn) { filters.type = typeBtn.dataset.filterType; renderExtraFilters(); return renderCatalog(); }
 
       const dayBtn = e.target.closest('[data-filter-day]');
-      if (dayBtn) {
-        filters.day = dayBtn.dataset.filterDay;
-        renderExtraFilters();
-        renderCatalog();
-        return;
-      }
+      if (dayBtn) { filters.day = dayBtn.dataset.filterDay; renderExtraFilters(); return renderCatalog(); }
 
       const genreBtn = e.target.closest('[data-filter-genre]');
       if (genreBtn) {
         const g = genreBtn.dataset.filterGenre;
-        if (filters.genres.has(g)) filters.genres.delete(g);
-        else filters.genres.add(g);
+        if (filters.genres.has(g)) filters.genres.delete(g); else filters.genres.add(g);
         renderExtraFilters();
-        renderCatalog();
-        return;
+        return renderCatalog();
       }
     });
 
-    // ปุ่มควบคุมหน้าอ่านรายตอน (โหลดหน้าใหม่ทุกครั้งที่เปลี่ยนตอนเพื่อให้โฆษณาขึ้นและนับวิวใหม่)
     document.getElementById('reader-chapter-select').addEventListener('change', (e) => {
-      if (currentReaderItem) {
-        window.location.href = buildChapterUrl(currentReaderItem.title, parseInt(e.target.value, 10));
-      }
+      if (currentReaderItem) window.location.href = buildChapterUrl(currentReaderItem.title, parseInt(e.target.value, 10));
     });
     document.getElementById('reader-prev-btn').addEventListener('click', () => {
-      if (currentReaderItem && currentReaderChapterIdx > 0) {
-        window.location.href = buildChapterUrl(currentReaderItem.title, currentReaderChapterIdx - 1);
-      }
+      if (currentReaderItem && currentReaderChapterIdx > 0) window.location.href = buildChapterUrl(currentReaderItem.title, currentReaderChapterIdx - 1);
     });
     document.getElementById('reader-next-btn').addEventListener('click', () => {
-      if (currentReaderItem && currentReaderChapterIdx < currentReaderItem.chapters.length - 1) {
-        window.location.href = buildChapterUrl(currentReaderItem.title, currentReaderChapterIdx + 1);
-      }
+      if (currentReaderItem && currentReaderChapterIdx < currentReaderItem.chapters.length - 1) window.location.href = buildChapterUrl(currentReaderItem.title, currentReaderChapterIdx + 1);
     });
-    document.getElementById('font-dec-btn').addEventListener('click', () => {
-      novelFontSize = Math.max(13, novelFontSize - 2);
+
+    const changeNovelFont = (delta) => {
+      novelFontSize = Math.min(26, Math.max(13, novelFontSize + delta));
       try { localStorage.setItem('ellabaplae_novel_font_size', String(novelFontSize)); } catch {}
       const box = document.getElementById('novel-text-box');
       if (box) box.style.fontSize = novelFontSize + 'px';
-    });
-    document.getElementById('font-inc-btn').addEventListener('click', () => {
-      novelFontSize = Math.min(26, novelFontSize + 2);
-      try { localStorage.setItem('ellabaplae_novel_font_size', String(novelFontSize)); } catch {}
-      const box = document.getElementById('novel-text-box');
-      if (box) box.style.fontSize = novelFontSize + 'px';
-    });
+    };
+    document.getElementById('font-dec-btn').addEventListener('click', () => changeNovelFont(-2));
+    document.getElementById('font-inc-btn').addEventListener('click', () => changeNovelFont(2));
 
     document.title = CONFIG.SITE_NAME;
     document.getElementById('site-name').textContent = CONFIG.SITE_NAME;
-    const taglineEl = document.getElementById('site-tagline');
-    if (CONFIG.SITE_TAGLINE) {
-      taglineEl.textContent = CONFIG.SITE_TAGLINE;
-    } else {
-      taglineEl.classList.add('hidden');
-    }
+    document.getElementById('site-tagline').textContent = CONFIG.SITE_TAGLINE;
     document.getElementById('footer-text').textContent = '© ' + new Date().getFullYear() + ' ' + CONFIG.SITE_NAME + ' · รวมรายการแปลและช่องทางอ่าน';
 
     const searchInput = document.getElementById('search-input');
@@ -1688,18 +1262,13 @@
     });
 
     document.getElementById('sort-select').addEventListener('change', renderCatalog);
-    document.getElementById('toggle-filter-btn').addEventListener('click', () => {
-      document.getElementById('extra-filter-panel').classList.toggle('hidden');
-    });
+    document.getElementById('toggle-filter-btn').addEventListener('click', () => document.getElementById('extra-filter-panel').classList.toggle('hidden'));
     document.getElementById('brand-reset-btn').addEventListener('click', resetAllFilters);
     document.getElementById('reset-filters-btn').addEventListener('click', resetAllFilters);
     document.getElementById('empty-reset-btn').addEventListener('click', resetAllFilters);
     document.getElementById('retry-btn').addEventListener('click', loadData);
     document.getElementById('random-btn').addEventListener('click', () => {
-      if (allItems.length > 0) {
-        const randomIdx = Math.floor(Math.random() * allItems.length);
-        openModal(randomIdx);
-      }
+      if (allItems.length > 0) openModal(Math.floor(Math.random() * allItems.length));
     });
     document.getElementById('bookmark-view-btn').addEventListener('click', () => {
       filters.onlyBookmarks = !filters.onlyBookmarks;
@@ -1709,12 +1278,8 @@
       document.getElementById('catalog-section').scrollIntoView({ behavior: 'smooth' });
     });
     document.getElementById('close-modal-btn').addEventListener('click', closeModal);
-    document.getElementById('detail-modal').addEventListener('click', (e) => {
-      if (e.target.id === 'detail-modal') closeModal();
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeModal();
-    });
+    document.getElementById('detail-modal').addEventListener('click', (e) => { if (e.target.id === 'detail-modal') closeModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
 
     loadData();
   </script>
