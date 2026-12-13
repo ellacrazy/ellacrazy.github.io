@@ -65,194 +65,286 @@
 </head>
 <body class="min-h-screen antialiased selection:bg-pink-200 selection:text-ink">
 
-  <!-- แถบหัวเว็บ -->
-  <header class="sticky top-0 z-40 border-b border-pink-200/70 bg-white/85 backdrop-blur-md shadow-sm shadow-purple-100/50">
-    <div class="mx-auto max-w-7xl px-4 py-3.5 sm:px-6">
-      <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <button type="button" id="brand-reset-btn" class="text-left group">
-          <h1 id="site-name" class="text-xl sm:text-2xl font-bold tracking-wide text-ink group-hover:text-pinkDeep transition">
-            เอลล่าบ้าแปล
-          </h1>
-          <p id="site-tagline" class="text-xs text-inkSoft">
-            มังงะ มังฮวา และนิยายแปลไทย · รวมทุกช่องทางอ่าน
-          </p>
-        </button>
-
-        <div class="flex items-center gap-2 md:w-full md:max-w-lg md:justify-end">
-          <div class="relative flex-1">
-            <input
-              id="search-input"
-              type="text"
-              placeholder="ค้นหาชื่อเรื่อง หรือแนวเรื่อง..."
-              class="w-full rounded-2xl border border-purple-200/90 bg-white py-2.5 pl-10 pr-9 text-sm text-ink placeholder-purple-300 shadow-sm focus:border-pink-400 focus:outline-none focus:ring-2 focus:ring-pink-200"
-            />
-            <svg class="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-purple-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-            <button
-              type="button"
-              id="clear-search-btn"
-              class="hidden absolute right-3 top-2.5 text-sm text-purple-300 hover:text-ink"
-              title="ล้างคำค้นหา"
-            >
-              ✕
-            </button>
-          </div>
-
-          <button
-            type="button"
-            id="random-btn"
-            class="flex shrink-0 items-center gap-1.5 rounded-2xl border border-yellow-300 bg-yellow-100/90 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-amber-900 shadow-sm hover:bg-yellow-200 transition"
-            title="สุ่มเรื่องน่าอ่าน"
-          >
-            <span>🎲</span>
-            <span class="hidden sm:inline">สุ่ม</span>
+  <!-- ===================== มุมมองหน้าหลัก (Catalog View) ===================== -->
+  <div id="home-view">
+    <!-- แถบหัวเว็บ -->
+    <header class="sticky top-0 z-40 border-b border-pink-200/70 bg-white/85 backdrop-blur-md shadow-sm shadow-purple-100/50">
+      <div class="mx-auto max-w-7xl px-4 py-3.5 sm:px-6">
+        <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <button type="button" id="brand-reset-btn" class="text-left group">
+            <h1 id="site-name" class="text-xl sm:text-2xl font-bold tracking-wide text-ink group-hover:text-pinkDeep transition">
+              เอลล่าบ้าแปล
+            </h1>
+            <p id="site-tagline" class="text-xs text-inkSoft">
+              มังงะ มังฮวา และนิยายแปลไทย · รวมทุกช่องทางอ่าน
+            </p>
           </button>
 
-          <button
-            type="button"
-            id="bookmark-view-btn"
-            class="flex shrink-0 items-center gap-1.5 rounded-2xl border border-purple-200 bg-purple-50 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-purple-800 shadow-sm hover:bg-purple-100 transition"
-            title="รายการที่บันทึกไว้"
-          >
-            <span>🔖</span>
-            <span class="hidden sm:inline">ที่บันทึกไว้</span>
-            <span id="bookmark-count" class="rounded-full bg-white px-2 py-0.5 text-xs font-bold text-pink-500">0</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <main class="mx-auto max-w-7xl px-4 py-7 sm:px-6 space-y-8">
-
-    <!-- กำลังโหลด -->
-    <div id="loading-state" class="py-24 text-center">
-      <div class="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-pink-200 border-t-purple-400"></div>
-      <p class="mt-4 text-sm text-inkSoft">กำลังดึงข้อมูลจาก Google Sheets...</p>
-    </div>
-
-    <!-- แจ้งเตือนหากโหลดไม่ได้ -->
-    <div id="error-state" class="hidden rounded-3xl border border-pink-300 bg-white/95 p-8 text-center shadow-lg shadow-pink-100">
-      <p class="text-base font-bold text-pink-600">ไม่สามารถโหลดข้อมูลจาก Google Sheets ได้</p>
-      <p id="error-detail" class="mt-1.5 text-xs text-inkSoft"></p>
-      <button type="button" id="retry-btn" class="btn-pastel mt-4 rounded-2xl px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-pink-200">
-        ลองโหลดใหม่อีกครั้ง
-      </button>
-    </div>
-
-    <!-- เนื้อหาหลัก -->
-    <div id="main-content" class="hidden space-y-8">
-
-      <!-- ส่วนที่ 1: อัปเดตล่าสุดเพียง 1 เรื่อง (สีเหลืองพาสเทลล้วนทั้งกล่อง) -->
-      <section id="latest-featured-section" class="space-y-3">
-        <div class="flex items-center gap-2.5">
-          <span class="h-6 w-2 rounded-full bg-gradient-to-b from-pink-400 via-yellow-300 to-purple-400"></span>
-          <h2 class="text-lg font-bold text-ink">อัปเดตล่าสุด</h2>
-        </div>
-        <div
-          id="latest-featured-card"
-          style="background-color: #fefce8;"
-          class="relative overflow-hidden rounded-3xl border-2 border-yellow-200/80 shadow-xl shadow-yellow-200/40"
-        ></div>
-      </section>
-
-      <!-- ส่วนที่ 2: เมนูสถานะ + คลังเรื่องทั้งหมด -->
-      <section id="catalog-section" class="space-y-5">
-
-        <!-- แถบเมนูเลือกสถานะและเครื่องมือจัดเรียง -->
-        <div class="rounded-3xl border border-white bg-white/85 p-4 shadow-md shadow-purple-100/50 backdrop-blur-sm space-y-3.5">
-          <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <!-- ปุ่มกรองสถานะหลัก: ทั้งหมด / แปลอยู่ / จบซีซั่น-จบเล่ม / จบแล้ว -->
-            <div id="status-tabs" class="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5"></div>
-
-            <!-- จัดเรียง + ปุ่มตัวกรองเสริม -->
-            <div class="flex flex-wrap items-center gap-2">
-              <select
-                id="sort-select"
-                class="rounded-2xl border border-purple-200 bg-white px-3.5 py-2 text-xs font-medium text-ink focus:border-pink-400 focus:outline-none"
-              >
-                <option value="updated">เรียงตาม: อัปเดตล่าสุด</option>
-                <option value="title">เรียงตาม: ชื่อเรื่อง ก-ฮ</option>
-              </select>
-
+          <div class="flex items-center gap-2 md:w-full md:max-w-lg md:justify-end">
+            <div class="relative flex-1">
+              <input
+                id="search-input"
+                type="text"
+                placeholder="ค้นหาชื่อเรื่อง หรือแนวเรื่อง..."
+                class="w-full rounded-2xl border border-purple-200/90 bg-white py-2.5 pl-10 pr-9 text-sm text-ink placeholder-purple-300 shadow-sm focus:border-pink-400 focus:outline-none focus:ring-2 focus:ring-pink-200"
+              />
+              <svg class="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-purple-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
               <button
                 type="button"
-                id="toggle-filter-btn"
-                class="flex items-center gap-1.5 rounded-2xl border border-pink-200 bg-pink-50/70 px-3.5 py-2 text-xs font-semibold text-ink hover:bg-pink-100 transition"
+                id="clear-search-btn"
+                class="hidden absolute right-3 top-2.5 text-sm text-purple-300 hover:text-ink"
+                title="ล้างคำค้นหา"
               >
-                <svg class="h-4 w-4 text-pink-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                </svg>
-                <span>กรองแนว / ประเภท</span>
-                <span id="extra-filter-badge" class="hidden rounded-full bg-pink-500 px-1.5 py-0.5 text-[10px] leading-none text-white">0</span>
+                ✕
               </button>
             </div>
-          </div>
 
-          <!-- แผงตัวกรองเสริม -->
-          <div id="extra-filter-panel" class="hidden border-t border-pink-100 pt-4 space-y-4">
-            <div id="filter-types-wrap">
-              <p class="mb-2 text-xs font-semibold text-inkSoft">ประเภท</p>
-              <div id="filter-types" class="flex flex-wrap gap-1.5"></div>
-            </div>
+            <button
+              type="button"
+              id="random-btn"
+              class="flex shrink-0 items-center gap-1.5 rounded-2xl border border-yellow-300 bg-yellow-100/90 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-amber-900 shadow-sm hover:bg-yellow-200 transition"
+              title="สุ่มเรื่องน่าอ่าน"
+            >
+              <span>🎲</span>
+              <span class="hidden sm:inline">สุ่ม</span>
+            </button>
 
-            <div id="filter-days-wrap">
-              <p class="mb-2 text-xs font-semibold text-inkSoft">วันอัปเดต</p>
-              <div id="filter-days" class="flex flex-wrap gap-1.5"></div>
-            </div>
-
-            <div id="filter-genres-wrap">
-              <p class="mb-2 text-xs font-semibold text-inkSoft">แนวเรื่อง (เลือกได้หลายแนว)</p>
-              <div id="filter-genres" class="flex flex-wrap gap-1.5"></div>
-            </div>
-
-            <div class="flex justify-end border-t border-pink-100 pt-3">
-              <button type="button" id="reset-filters-btn" class="rounded-xl px-3 py-1.5 text-xs font-semibold text-pink-600 hover:bg-pink-50 transition">
-                ล้างตัวกรองทั้งหมด
-              </button>
-            </div>
+            <button
+              type="button"
+              id="bookmark-view-btn"
+              class="flex shrink-0 items-center gap-1.5 rounded-2xl border border-purple-200 bg-purple-50 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-purple-800 shadow-sm hover:bg-purple-100 transition"
+              title="รายการที่บันทึกไว้"
+            >
+              <span>🔖</span>
+              <span class="hidden sm:inline">ที่บันทึกไว้</span>
+              <span id="bookmark-count" class="rounded-full bg-white px-2 py-0.5 text-xs font-bold text-pink-500">0</span>
+            </button>
           </div>
         </div>
+      </div>
+    </header>
 
-        <!-- หัวข้อรายการเรื่องทั้งหมด -->
-        <div class="flex items-center justify-between">
+    <main class="mx-auto max-w-7xl px-4 py-7 sm:px-6 space-y-8">
+
+      <!-- กำลังโหลด -->
+      <div id="loading-state" class="py-24 text-center">
+        <div class="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-pink-200 border-t-purple-400"></div>
+        <p class="mt-4 text-sm text-inkSoft">กำลังดึงข้อมูลจาก Google Sheets...</p>
+      </div>
+
+      <!-- แจ้งเตือนหากโหลดไม่ได้ -->
+      <div id="error-state" class="hidden rounded-3xl border border-pink-300 bg-white/95 p-8 text-center shadow-lg shadow-pink-100">
+        <p class="text-base font-bold text-pink-600">ไม่สามารถโหลดข้อมูลจาก Google Sheets ได้</p>
+        <p id="error-detail" class="mt-1.5 text-xs text-inkSoft"></p>
+        <button type="button" id="retry-btn" class="btn-pastel mt-4 rounded-2xl px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-pink-200">
+          ลองโหลดใหม่อีกครั้ง
+        </button>
+      </div>
+
+      <!-- เนื้อหาหลัก -->
+      <div id="main-content" class="hidden space-y-8">
+
+        <!-- ส่วนที่ 1: อัปเดตล่าสุดเพียง 1 เรื่อง (สีเหลืองพาสเทลล้วนทั้งกล่อง) -->
+        <section id="latest-featured-section" class="space-y-3">
           <div class="flex items-center gap-2.5">
-            <span class="h-6 w-2 rounded-full bg-gradient-to-b from-purple-400 via-pink-400 to-yellow-300"></span>
-            <h2 id="catalog-heading" class="text-lg font-bold text-ink">เรื่องทั้งหมด</h2>
-            <span id="filtered-count" class="rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-semibold text-purple-700">0 เรื่อง</span>
+            <span class="h-6 w-2 rounded-full bg-gradient-to-b from-pink-400 via-yellow-300 to-purple-400"></span>
+            <h2 class="text-lg font-bold text-ink">อัปเดตล่าสุด</h2>
           </div>
+          <div
+            id="latest-featured-card"
+            style="background-color: #fefce8;"
+            class="relative overflow-hidden rounded-3xl border-2 border-yellow-200/80 shadow-xl shadow-yellow-200/40"
+          ></div>
+        </section>
+
+        <!-- ส่วนที่ 2: เมนูสถานะ + คลังเรื่องทั้งหมด -->
+        <section id="catalog-section" class="space-y-5">
+
+          <!-- แถบเมนูเลือกสถานะและเครื่องมือจัดเรียง -->
+          <div class="rounded-3xl border border-white bg-white/85 p-4 shadow-md shadow-purple-100/50 backdrop-blur-sm space-y-3.5">
+            <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div id="status-tabs" class="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5"></div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <select
+                  id="sort-select"
+                  class="rounded-2xl border border-purple-200 bg-white px-3.5 py-2 text-xs font-medium text-ink focus:border-pink-400 focus:outline-none"
+                >
+                  <option value="updated">เรียงตาม: อัปเดตล่าสุด</option>
+                  <option value="title">เรียงตาม: ชื่อเรื่อง ก-ฮ</option>
+                </select>
+
+                <button
+                  type="button"
+                  id="toggle-filter-btn"
+                  class="flex items-center gap-1.5 rounded-2xl border border-pink-200 bg-pink-50/70 px-3.5 py-2 text-xs font-semibold text-ink hover:bg-pink-100 transition"
+                >
+                  <svg class="h-4 w-4 text-pink-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                  </svg>
+                  <span>กรองแนว / ประเภท</span>
+                  <span id="extra-filter-badge" class="hidden rounded-full bg-pink-500 px-1.5 py-0.5 text-[10px] leading-none text-white">0</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- แผงตัวกรองเสริม -->
+            <div id="extra-filter-panel" class="hidden border-t border-pink-100 pt-4 space-y-4">
+              <div id="filter-types-wrap">
+                <p class="mb-2 text-xs font-semibold text-inkSoft">ประเภท</p>
+                <div id="filter-types" class="flex flex-wrap gap-1.5"></div>
+              </div>
+
+              <div id="filter-days-wrap">
+                <p class="mb-2 text-xs font-semibold text-inkSoft">วันอัปเดต</p>
+                <div id="filter-days" class="flex flex-wrap gap-1.5"></div>
+              </div>
+
+              <div id="filter-genres-wrap">
+                <p class="mb-2 text-xs font-semibold text-inkSoft">แนวเรื่อง (เลือกได้หลายแนว)</p>
+                <div id="filter-genres" class="flex flex-wrap gap-1.5"></div>
+              </div>
+
+              <div class="flex justify-end border-t border-pink-100 pt-3">
+                <button type="button" id="reset-filters-btn" class="rounded-xl px-3 py-1.5 text-xs font-semibold text-pink-600 hover:bg-pink-50 transition">
+                  ล้างตัวกรองทั้งหมด
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- หัวข้อรายการเรื่องทั้งหมด -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="h-6 w-2 rounded-full bg-gradient-to-b from-purple-400 via-pink-400 to-yellow-300"></span>
+              <h2 id="catalog-heading" class="text-lg font-bold text-ink">เรื่องทั้งหมด</h2>
+              <span id="filtered-count" class="rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-semibold text-purple-700">0 เรื่อง</span>
+            </div>
+          </div>
+
+          <!-- กริดการ์ดเรื่องทั้งหมด -->
+          <div id="catalog-grid" class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"></div>
+
+          <!-- กรณีไม่พบผลลัพธ์ -->
+          <div id="empty-state" class="hidden rounded-3xl border border-purple-100 bg-white/85 py-16 text-center shadow-sm">
+            <p class="text-base font-semibold text-ink">ไม่พบเรื่องที่ตรงกับเงื่อนไข</p>
+            <p class="mt-1 text-xs text-inkSoft">ลองเปลี่ยนคำค้นหาหรือกดแสดงเรื่องทั้งหมดดูนะครับ</p>
+            <button type="button" id="empty-reset-btn" class="btn-pastel mt-4 rounded-2xl px-5 py-2 text-xs font-semibold text-white shadow-md shadow-pink-200 transition">
+              แสดงเรื่องทั้งหมด
+            </button>
+          </div>
+        </section>
+
+        <!-- พื้นที่โฆษณาหน้าแรก (ด้านล่างสุด) -->
+        <section aria-label="ผู้สนับสนุน" class="overflow-hidden rounded-3xl border border-pink-100 bg-white/85 p-3 sm:p-4 shadow-sm shadow-purple-100/40">
+          <p class="mb-2 text-center text-[10px] tracking-wider text-inkSoft/60">ผู้สนับสนุน</p>
+          <div id="home-ad-slot" class="flex justify-center overflow-hidden">
+            <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/1a855fac65bb4f4f5e1f57f5c5f82407"></script>
+            <div id="container-1a855fac65bb4f4f5e1f57f5c5f82407" class="w-full"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="mt-12 border-t border-pink-200/60 bg-white/65 py-8 text-center text-xs text-inkSoft">
+      <p id="footer-text"></p>
+    </footer>
+  </div>
+
+  <!-- ===================== มุมมองหน้าอ่านรายตอน (Reader View) ===================== -->
+  <div id="reader-view" class="hidden min-h-screen">
+    <!-- แถบควบคุมด้านบนของหน้าอ่าน -->
+    <header class="sticky top-0 z-40 border-b border-pink-200/70 bg-white/95 backdrop-blur-md shadow-sm">
+      <div class="mx-auto flex max-w-4xl items-center justify-between gap-2 px-3 py-3 sm:px-5">
+        <button
+          type="button"
+          id="reader-back-btn"
+          class="flex shrink-0 items-center gap-1.5 rounded-2xl border border-purple-200 bg-purple-50 px-3 py-2 text-xs sm:text-sm font-semibold text-purple-800 hover:bg-purple-100 transition"
+        >
+          <span>←</span>
+          <span>หน้ารายการตอน</span>
+        </button>
+
+        <div class="min-w-0 flex-1 text-center">
+          <p id="reader-story-title" class="truncate text-xs sm:text-sm font-bold text-inkDark"></p>
+          <p id="reader-chapter-label" class="truncate text-[11px] text-inkSoft"></p>
         </div>
 
-        <!-- กริดการ์ดเรื่องทั้งหมด -->
-        <div id="catalog-grid" class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"></div>
+        <div class="flex shrink-0 items-center gap-1.5">
+          <!-- ปุ่มปรับขนาดตัวอักษร (แสดงเฉพาะตอนที่เป็นนิยาย) -->
+          <div id="novel-font-controls" class="hidden items-center gap-1">
+            <button type="button" id="font-dec-btn" class="rounded-xl border border-pink-200 bg-white px-2.5 py-1.5 text-xs font-bold text-ink hover:bg-pink-50" title="ลดขนาดตัวอักษร">ก-</button>
+            <button type="button" id="font-inc-btn" class="rounded-xl border border-pink-200 bg-white px-2.5 py-1.5 text-xs font-bold text-ink hover:bg-pink-50" title="เพิ่มขนาดตัวอักษร">ก+</button>
+          </div>
 
-        <!-- กรณีไม่พบผลลัพธ์ -->
-        <div id="empty-state" class="hidden rounded-3xl border border-purple-100 bg-white/85 py-16 text-center shadow-sm">
-          <p class="text-base font-semibold text-ink">ไม่พบเรื่องที่ตรงกับเงื่อนไข</p>
-          <p class="mt-1 text-xs text-inkSoft">ลองเปลี่ยนคำค้นหาหรือกดแสดงเรื่องทั้งหมดดูนะครับ</p>
-          <button type="button" id="empty-reset-btn" class="btn-pastel mt-4 rounded-2xl px-5 py-2 text-xs font-semibold text-white shadow-md shadow-pink-200 transition">
-            แสดงเรื่องทั้งหมด
-          </button>
+          <select
+            id="reader-chapter-select"
+            class="max-w-[130px] sm:max-w-[180px] rounded-2xl border border-purple-200 bg-white px-2.5 py-2 text-xs font-semibold text-ink focus:border-pink-400 focus:outline-none"
+            aria-label="เลือกตอน"
+          ></select>
         </div>
-      </section>
+      </div>
+    </header>
 
-      <!-- พื้นที่โฆษณา Adsterra Native Banner (ด้านล่างสุด) -->
-      <section aria-label="ผู้สนับสนุน" class="overflow-hidden rounded-3xl border border-pink-100 bg-white/85 p-3 sm:p-4 shadow-sm shadow-purple-100/40">
+    <!-- พื้นที่เนื้อหาของตอน -->
+    <main class="mx-auto max-w-4xl px-2 py-5 sm:px-5 space-y-6">
+      <!-- หัวข้อตอน -->
+      <div class="rounded-3xl border border-pink-100 bg-white/90 px-5 py-4 text-center shadow-sm">
+        <h2 id="reader-heading" class="text-base sm:text-lg font-bold text-inkDark"></h2>
+        <p id="reader-subheading" class="mt-0.5 text-xs sm:text-sm text-inkSoft"></p>
+      </div>
+
+      <!-- เนื้อหาตอน (รูปภาพมังงะ หรือ ข้อความนิยาย) -->
+      <div id="reader-content-area"></div>
+
+      <!-- ปุ่มเปลี่ยนตอนท้ายตอน -->
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded-3xl border border-pink-100 bg-white/90 p-3.5 sm:p-4 shadow-sm">
+        <button
+          type="button"
+          id="reader-prev-btn"
+          class="flex-1 min-w-[110px] rounded-2xl border border-purple-200 bg-purple-50 px-4 py-2.5 text-xs sm:text-sm font-semibold text-purple-800 hover:bg-purple-100 disabled:opacity-40 disabled:cursor-not-allowed transition"
+        >
+          ← ตอนก่อนหน้า
+        </button>
+
+        <button
+          type="button"
+          id="reader-list-btn"
+          class="rounded-2xl border border-pink-200 bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-ink hover:bg-pink-50 transition"
+        >
+          สารบัญตอน
+        </button>
+
+        <button
+          type="button"
+          id="reader-next-btn"
+          class="btn-pastel flex-1 min-w-[110px] rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-md shadow-pink-200 disabled:opacity-40 disabled:cursor-not-allowed transition"
+        >
+          ตอนถัดไป →
+        </button>
+      </div>
+
+      <!-- พื้นที่โฆษณาท้ายตอน (มีเฉพาะด้านล่างของทุกตอน) -->
+      <section aria-label="ผู้สนับสนุน" class="overflow-hidden rounded-3xl border border-pink-100 bg-white/90 p-3 sm:p-4 shadow-sm">
         <p class="mb-2 text-center text-[10px] tracking-wider text-inkSoft/60">ผู้สนับสนุน</p>
-        <div class="flex justify-center overflow-hidden">
-          <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/1a855fac65bb4f4f5e1f57f5c5f82407"></script>
-          <div id="container-1a855fac65bb4f4f5e1f57f5c5f82407" class="w-full"></div>
-        </div>
+        <div id="reader-ad-slot" class="flex justify-center overflow-hidden"></div>
       </section>
-    </div>
-  </main>
 
-  <footer class="mt-12 border-t border-pink-200/60 bg-white/65 py-8 text-center text-xs text-inkSoft">
-    <p id="footer-text"></p>
-  </footer>
+      <div class="pb-6 text-center">
+        <button
+          type="button"
+          id="reader-home-btn"
+          class="text-xs font-semibold text-inkSoft hover:text-pinkDeep underline underline-offset-4 transition"
+        >
+          กลับหน้าหลัก เอลล่าบ้าแปล
+        </button>
+      </div>
+    </main>
+  </div>
 
-  <!-- หน้าต่างรายละเอียดเรื่อง (Modal พื้นหลังทึบ 100% อ่านง่าย) -->
+  <!-- หน้าต่างรายละเอียดเรื่อง (Modal พื้นหลังทึบ 100% อ่านง่าย — ไม่มีโฆษณา) -->
   <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-purple-950/55 p-4 backdrop-blur-sm">
     <div
       style="background: linear-gradient(155deg, #ffffff 0%, #fff7fb 55%, #f8f3ff 100%);"
@@ -278,7 +370,10 @@
       SITE_NAME: 'เอลล่าบ้าแปล',
       SITE_TAGLINE: 'มังงะ มังฮวา และนิยายแปลไทย · รวมทุกช่องทางอ่าน',
       SHEET_ID: '1LZWRPikOnSk9OKWbv_7Nq2HW181b3h_JXi38htx348A',
+      CHAPTERS_SHEET_NAME: 'chapters',
       CSV_FALLBACK_URL: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS8jiQyqU5NNYaPQ2T2yDnrisUl6T8133i5gZspE9YAXRyyHsf5IsQtNhDMLs9XrztG7KSxjgWt_ugJ/pub?gid=0&single=true&output=csv',
+      AD_SCRIPT_SRC: 'https://bauval.org/21/1a855fac65bb4f4f5e1f57f5c5f82407',
+      AD_CONTAINER_ID: 'container-1a855fac65bb4f4f5e1f57f5c5f82407',
     };
 
     const WEEK_DAYS = ['ทุกวัน', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์', 'อาทิตย์'];
@@ -291,6 +386,11 @@
     ];
 
     let allItems = [];
+    let chaptersByTitle = new Map();
+    let currentReaderItemIdx = -1;
+    let currentReaderChapterIdx = -1;
+    let novelFontSize = 16;
+
     let bookmarks = [];
     try {
       bookmarks = JSON.parse(localStorage.getItem('pastel_manga_bookmarks_v4') || '[]');
@@ -315,6 +415,10 @@
         return '';
       }
       return s;
+    }
+
+    function normalizeTitleKey(str) {
+      return cleanText(str).replace(/\s+/g, ' ').toLowerCase();
     }
 
     function escapeHTML(str) {
@@ -343,6 +447,13 @@
         return 'ตอนที่ ' + s;
       }
       return s;
+    }
+
+    function extractChapterNumber(rawEp, fallbackIndex) {
+      const s = cleanText(rawEp);
+      const match = s.match(/\d+(\.\d+)?/);
+      if (match) return parseFloat(match[0]);
+      return fallbackIndex + 1;
     }
 
     function classifyStatus(rawStatus) {
@@ -433,6 +544,22 @@
       return links;
     }
 
+    function parseChapterContent(raw) {
+      const text = cleanText(raw);
+      if (!text) return { mode: 'empty', images: [], text: '' };
+      const tokens = text.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+      const validUrls = tokens.filter(t => /^https?:\/\//i.test(t) || /^www\./i.test(t));
+
+      if (validUrls.length > 0 && validUrls.length >= tokens.length * 0.7) {
+        const images = validUrls.map(u => {
+          const full = /^https?:\/\//i.test(u) ? u : 'https://' + u;
+          return normalizeImageUrl(full);
+        });
+        return { mode: 'images', images: images, text: '' };
+      }
+      return { mode: 'text', images: [], text: text.replace(/\n{3,}/g, '\n\n') };
+    }
+
     function parseDateValue(raw) {
       const s = cleanText(raw);
       if (!s) return null;
@@ -470,6 +597,30 @@
       return dateObj.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' });
     }
 
+    // ================= จัดการแสดงโฆษณา Adsterra (สลับตำแหน่งไม่ให้ ID ชนกัน) =================
+    function mountAdsterra(targetSlotId) {
+      const homeSlot = document.getElementById('home-ad-slot');
+      const readerSlot = document.getElementById('reader-ad-slot');
+      if (homeSlot) homeSlot.innerHTML = '';
+      if (readerSlot) readerSlot.innerHTML = '';
+
+      const target = document.getElementById(targetSlotId);
+      if (!target) return;
+
+      const container = document.createElement('div');
+      container.id = CONFIG.AD_CONTAINER_ID;
+      container.className = 'w-full';
+
+      const script = document.createElement('script');
+      script.async = true;
+      script.setAttribute('fetchpriority', 'high');
+      script.setAttribute('data-cfasync', 'false');
+      script.src = CONFIG.AD_SCRIPT_SRC;
+
+      target.appendChild(script);
+      target.appendChild(container);
+    }
+
     // ================= ระบบดึงข้อมูลแบบ JSONP (ไม่ติด CORS) =================
     function getGvizCellValue(cell) {
       if (!cell) return '';
@@ -490,18 +641,22 @@
       return String(cell.v);
     }
 
-    function gvizTableToRecords(table) {
+    function gvizTableToRecords(table, requiredHeaderHints) {
       if (!table || !Array.isArray(table.cols) || !Array.isArray(table.rows)) return [];
       let headers = table.cols.map(c => (c && c.label ? String(c.label).trim().toLowerCase() : ''));
       let startRow = 0;
 
-      const hasKnownHeader = headers.some(h => h === 'title' || h === 'ชื่อเรื่อง');
+      const hasKnownHeader = headers.some(h => requiredHeaderHints.includes(h));
       if (!hasKnownHeader && table.rows.length > 0 && table.rows[0] && Array.isArray(table.rows[0].c)) {
         const firstRowVals = table.rows[0].c.map(cell => getGvizCellValue(cell).trim().toLowerCase());
-        if (firstRowVals.some(h => h === 'title' || h === 'ชื่อเรื่อง')) {
+        if (firstRowVals.some(h => requiredHeaderHints.includes(h))) {
           headers = firstRowVals;
           startRow = 1;
+        } else {
+          return [];
         }
+      } else if (!hasKnownHeader) {
+        return [];
       }
 
       const records = [];
@@ -521,9 +676,9 @@
       return records;
     }
 
-    function fetchViaJSONP(sheetId) {
+    function fetchViaJSONP(sheetId, sheetName, requiredHeaderHints) {
       return new Promise((resolve, reject) => {
-        const cbName = '__gsheet_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const cbName = '__gsheet_cb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
         const script = document.createElement('script');
         let done = false;
 
@@ -548,7 +703,7 @@
             reject(new Error('Google Sheets ไม่อนุญาตให้เข้าถึง กรุณาตั้งค่าแชร์เป็น "ทุกคนที่มีลิงก์" (ผู้มีสิทธิ์อ่าน)'));
             return;
           }
-          resolve(gvizTableToRecords(res.table));
+          resolve(gvizTableToRecords(res.table, requiredHeaderHints));
         };
 
         script.onerror = () => {
@@ -559,7 +714,8 @@
           reject(new Error('ไม่สามารถดึงข้อมูลแบบ JSONP ได้ กรุณาเช็กสิทธิ์แชร์ไฟล์ Google Sheets'));
         };
 
-        script.src = 'https://docs.google.com/spreadsheets/d/' + sheetId + '/gviz/tq?headers=1&tqx=responseHandler:' + cbName + '&_=' + Date.now();
+        const sheetParam = sheetName ? 'sheet=' + encodeURIComponent(sheetName) + '&' : '';
+        script.src = 'https://docs.google.com/spreadsheets/d/' + sheetId + '/gviz/tq?' + sheetParam + 'headers=1&tqx=responseHandler:' + cbName + '&_=' + Date.now();
         document.head.appendChild(script);
       });
     }
@@ -623,9 +779,10 @@
       return records;
     }
 
-    async function fetchSheetRecords() {
+    async function fetchMainSheetRecords() {
+      const mainHints = ['title', 'ชื่อเรื่อง'];
       try {
-        const rows = await fetchViaJSONP(CONFIG.SHEET_ID);
+        const rows = await fetchViaJSONP(CONFIG.SHEET_ID, '', mainHints);
         if (rows && rows.length > 0) return rows;
       } catch (jsonpErr) {
         if (!CONFIG.CSV_FALLBACK_URL) throw jsonpErr;
@@ -640,6 +797,48 @@
         }
       }
       return [];
+    }
+
+    async function fetchChapterRecords() {
+      const chapterHints = ['ep', 'chapter', 'ตอน', 'เลขตอน', 'pages', 'content', 'เนื้อหา'];
+      try {
+        const rows = await fetchViaJSONP(CONFIG.SHEET_ID, CONFIG.CHAPTERS_SHEET_NAME, chapterHints);
+        return Array.isArray(rows) ? rows : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function buildChaptersMap(rows) {
+      const map = new Map();
+      rows.forEach((row, rowIndex) => {
+        const titleRaw = cleanText(row.title || row['ชื่อเรื่อง']);
+        const epRaw = cleanText(row.ep || row.chapter || row['เลขตอน'] || row['ตอน']);
+        const pagesRaw = row.pages || row.content || row['เนื้อหา'] || row['ลิงก์รูป'] || '';
+        if (!titleRaw || (!epRaw && !cleanText(pagesRaw))) return;
+
+        const key = normalizeTitleKey(titleRaw);
+        const epLabel = formatEpisodeLabel(epRaw || String(rowIndex + 1));
+        const epNum = extractChapterNumber(epRaw, rowIndex);
+        const epTitle = cleanText(row.ep_title || row['ชื่อตอน']);
+        const content = parseChapterContent(pagesRaw);
+
+        if (!map.has(key)) map.set(key, []);
+        map.get(key).push({
+          epRaw: epRaw,
+          epLabel: epLabel,
+          epNum: epNum,
+          epTitle: epTitle,
+          content: content,
+          rowIndex: rowIndex,
+        });
+      });
+
+      // เรียงตอนจากตอนที่ 1 -> 2 -> 3 ตามลำดับ
+      for (const [, list] of map.entries()) {
+        list.sort((a, b) => (a.epNum - b.epNum) || (a.rowIndex - b.rowIndex));
+      }
+      return map;
     }
 
     function createCoverFallbackHTML(item) {
@@ -686,7 +885,12 @@
       document.getElementById('main-content').classList.add('hidden');
 
       try {
-        const rows = await fetchSheetRecords();
+        const [rows, chapterRows] = await Promise.all([
+          fetchMainSheetRecords(),
+          fetchChapterRecords(),
+        ]);
+
+        chaptersByTitle = buildChaptersMap(chapterRows);
 
         const rawItems = rows
           .map((row, rowIndex) => {
@@ -700,6 +904,12 @@
 
             const dateObj = parseDateValue(row.updated_at || row['วันที่อัปเดต']);
             const statusInfo = classifyStatus(row.status || row['สถานะ']);
+            const chapters = chaptersByTitle.get(normalizeTitleKey(title)) || [];
+
+            let latestEp = formatEpisodeLabel(row.latest_ep || row.ep || row['ตอนล่าสุด']);
+            if (!latestEp && chapters.length > 0) {
+              latestEp = chapters[chapters.length - 1].epLabel;
+            }
 
             return {
               key: title,
@@ -709,12 +919,13 @@
               statusKey: statusInfo.key,
               statusLabel: statusInfo.label,
               statusClass: statusInfo.badgeClass,
-              latest_ep: formatEpisodeLabel(row.latest_ep || row.ep || row['ตอนล่าสุด']),
+              latest_ep: latestEp,
               update_day: cleanText(row.update_day || row['วันอัปเดต']),
               genres: genres,
               synopsis: cleanText(row.synopsis || row['เรื่องย่อ']).replace(/\n{3,}/g, '\n\n'),
               cover_url: normalizeImageUrl(row.cover_url || row.cover || row['รูปปก']),
               read_links: parseReadLinks(row.read_links || row.links || row['ลิงก์อ่าน']),
+              chapters: chapters,
               updated_at_date: dateObj,
               updated_at_ts: dateObj ? dateObj.getTime() : 0,
               rowIndex: rowIndex,
@@ -798,7 +1009,7 @@
             genresHTML +
             '<div class="flex flex-wrap items-center justify-center gap-2 pt-1 sm:justify-start">' +
               '<button type="button" data-open-idx="' + item.idx + '" class="btn-pastel inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-pink-300/50 transition hover:scale-[1.02]">' +
-                'ดูรายละเอียด & ช่องทางอ่าน →' +
+                'ดูรายละเอียด & อ่านตอน →' +
               '</button>' +
             '</div>' +
           '</div>' +
@@ -990,6 +1201,7 @@
       attachImageFallbackHandlers(grid);
     }
 
+    // ================= หน้าต่างรายละเอียดเรื่อง (ไม่มีโฆษณา + รายชื่อตอนเรียงบรรทัดลงมา) =================
     function openModal(idx) {
       const item = allItems[idx];
       if (!item) return;
@@ -1014,7 +1226,6 @@
           '</div>'
         : '';
 
-      // กล่องเรื่องย่อสีขาวทึบ ตัวหนังสือสีเข้ม อ่านง่ายชัดเจน
       const synopsisHTML = item.synopsis
         ? '<div class="mt-5 rounded-2xl border border-pink-200/80 bg-white p-4 sm:p-5 shadow-sm">' +
             '<div class="mb-2 flex items-center gap-2">' +
@@ -1025,14 +1236,55 @@
           '</div>'
         : '';
 
-      const linksHTML = item.read_links.length
-        ? item.read_links.map(link =>
-            '<a href="' + escapeHTML(link.url) + '" target="_blank" rel="noopener noreferrer" class="btn-pastel flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-semibold text-white shadow-md shadow-pink-200 transition hover:scale-[1.01]">' +
-              '<span>📖 อ่านที่ ' + escapeHTML(link.label) + '</span>' +
-              '<span>↗</span>' +
-            '</a>'
-          ).join('')
-        : '<p class="rounded-2xl border border-purple-100 bg-white p-3 text-center text-xs text-inkSoft sm:col-span-2">ยังไม่ได้เพิ่มลิงก์ช่องทางอ่านสำหรับเรื่องนี้</p>';
+      // รายการตอนเรียงลงมาทีละบรรทัด (ตอนที่ 1, ตอนที่ 2, ตอนที่ 3...)
+      const chaptersHTML = item.chapters.length > 0
+        ? '<div class="mt-5 border-t border-pink-100 pt-4">' +
+            '<div class="mb-2.5 flex items-center justify-between">' +
+              '<div class="flex items-center gap-2">' +
+                '<span class="h-4 w-1.5 rounded-full bg-gradient-to-b from-purple-400 to-pink-400"></span>' +
+                '<h4 class="text-sm font-bold text-inkDark">รายการตอน</h4>' +
+              '</div>' +
+              '<span class="rounded-full bg-purple-100 px-2.5 py-0.5 text-[11px] font-semibold text-purple-700">' + item.chapters.length + ' ตอน</span>' +
+            '</div>' +
+            '<div class="flex flex-col gap-2">' +
+              item.chapters.map((ch, chIdx) =>
+                '<button type="button" data-read-item-idx="' + item.idx + '" data-read-ch-idx="' + chIdx + '" class="flex w-full items-center justify-between gap-3 rounded-2xl border border-purple-100 bg-white px-4 py-3 text-left shadow-sm transition hover:border-pink-300 hover:bg-pink-50/70">' +
+                  '<div class="min-w-0 flex-1">' +
+                    '<span class="text-sm font-bold text-inkDark">' + escapeHTML(ch.epLabel) + '</span>' +
+                    (ch.epTitle ? '<span class="ml-2 text-xs sm:text-sm text-inkSoft">' + escapeHTML(ch.epTitle) + '</span>' : '') +
+                  '</div>' +
+                  '<span class="shrink-0 rounded-xl bg-pink-100 px-3 py-1 text-xs font-semibold text-pink-700">อ่าน →</span>' +
+                '</button>'
+              ).join('') +
+            '</div>' +
+          '</div>'
+        : '';
+
+      // ช่องทางอ่านภายนอก (ถ้ามีลิงก์ในคอลัมน์ read_links)
+      let externalLinksHTML = '';
+      if (item.read_links.length > 0) {
+        const headingText = item.chapters.length > 0 ? 'ช่องทางอ่านเพิ่มเติม' : 'ช่องทางอ่าน';
+        externalLinksHTML =
+          '<div class="mt-5 border-t border-pink-100 pt-4">' +
+            '<div class="mb-2.5 flex items-center gap-2">' +
+              '<span class="h-4 w-1.5 rounded-full bg-gradient-to-b from-yellow-400 to-pink-400"></span>' +
+              '<h4 class="text-sm font-bold text-inkDark">' + headingText + '</h4>' +
+            '</div>' +
+            '<div class="grid gap-2.5 sm:grid-cols-2">' +
+              item.read_links.map(link =>
+                '<a href="' + escapeHTML(link.url) + '" target="_blank" rel="noopener noreferrer" class="btn-pastel flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-semibold text-white shadow-md shadow-pink-200 transition hover:scale-[1.01]">' +
+                  '<span>📖 อ่านที่ ' + escapeHTML(link.label) + '</span>' +
+                  '<span>↗</span>' +
+                '</a>'
+              ).join('') +
+            '</div>' +
+          '</div>';
+      } else if (item.chapters.length === 0) {
+        externalLinksHTML =
+          '<div class="mt-5 border-t border-pink-100 pt-4">' +
+            '<p class="rounded-2xl border border-purple-100 bg-white p-3 text-center text-xs text-inkSoft">ยังไม่ได้เพิ่มตอนหรือลิงก์ช่องทางอ่านสำหรับเรื่องนี้</p>' +
+          '</div>';
+      }
 
       const modalBody = document.getElementById('modal-body');
       modalBody.innerHTML =
@@ -1058,13 +1310,8 @@
           '</div>' +
         '</div>' +
         synopsisHTML +
-        '<div class="mt-5 border-t border-pink-100 pt-4">' +
-          '<div class="mb-2.5 flex items-center gap-2">' +
-            '<span class="h-4 w-1.5 rounded-full bg-gradient-to-b from-yellow-400 to-pink-400"></span>' +
-            '<h4 class="text-sm font-bold text-inkDark">ช่องทางอ่าน</h4>' +
-          '</div>' +
-          '<div class="grid gap-2.5 sm:grid-cols-2">' + linksHTML + '</div>' +
-        '</div>';
+        chaptersHTML +
+        externalLinksHTML;
 
       attachImageFallbackHandlers(modalBody);
 
@@ -1079,6 +1326,89 @@
       modal.classList.add('hidden');
       modal.classList.remove('flex');
       document.body.style.overflow = '';
+    }
+
+    // ================= หน้าอ่านรายตอน (Reader Mode + โฆษณาท้ายตอนเท่านั้น) =================
+    function openReader(itemIdx, chIdx) {
+      const item = allItems[itemIdx];
+      if (!item || !item.chapters || !item.chapters[chIdx]) return;
+
+      currentReaderItemIdx = itemIdx;
+      currentReaderChapterIdx = chIdx;
+      const ch = item.chapters[chIdx];
+
+      closeModal();
+      document.getElementById('home-view').classList.add('hidden');
+      document.getElementById('reader-view').classList.remove('hidden');
+
+      document.getElementById('reader-story-title').textContent = item.title;
+      document.getElementById('reader-chapter-label').textContent = ch.epLabel + (ch.epTitle ? ' · ' + ch.epTitle : '');
+      document.getElementById('reader-heading').textContent = item.title;
+      document.getElementById('reader-subheading').textContent = ch.epLabel + (ch.epTitle ? ' — ' + ch.epTitle : '');
+
+      // ตัวเลือกตอนด้านบน
+      const selectEl = document.getElementById('reader-chapter-select');
+      selectEl.innerHTML = item.chapters.map((c, idx) =>
+        '<option value="' + idx + '"' + (idx === chIdx ? ' selected' : '') + '>' +
+          escapeHTML(c.epLabel + (c.epTitle ? ' ' + c.epTitle : '')) +
+        '</option>'
+      ).join('');
+
+      // ปุ่มตอนก่อนหน้า / ตอนถัดไป
+      const prevBtn = document.getElementById('reader-prev-btn');
+      const nextBtn = document.getElementById('reader-next-btn');
+      prevBtn.disabled = chIdx <= 0;
+      nextBtn.disabled = chIdx >= item.chapters.length - 1;
+
+      // แสดงเนื้อหา (รูปภาพ หรือ นิยาย)
+      const contentArea = document.getElementById('reader-content-area');
+      const fontControls = document.getElementById('novel-font-controls');
+
+      if (ch.content.mode === 'images') {
+        fontControls.classList.add('hidden');
+        fontControls.classList.remove('flex');
+        contentArea.innerHTML =
+          '<div class="mx-auto max-w-3xl overflow-hidden rounded-2xl bg-white shadow-md">' +
+            ch.content.images.map((src, pIdx) =>
+              '<img src="' + escapeHTML(src) + '"' +
+              ' alt="' + escapeHTML(item.title + ' ' + ch.epLabel + ' หน้า ' + (pIdx + 1)) + '"' +
+              ' loading="' + (pIdx < 3 ? 'eager' : 'lazy') + '"' +
+              ' class="block w-full h-auto select-none"' +
+              ' onerror="this.outerHTML=\'<div class=\\\'border-b border-pink-100 bg-pink-50/60 py-10 text-center text-xs text-inkSoft\\\'>ไม่สามารถโหลดรูปหน้าที่ ' + (pIdx + 1) + ' ได้</div>\'" />'
+            ).join('') +
+          '</div>';
+      } else if (ch.content.mode === 'text') {
+        fontControls.classList.remove('hidden');
+        fontControls.classList.add('flex');
+        contentArea.innerHTML =
+          '<article id="novel-text-box" style="font-size:' + novelFontSize + 'px;" class="mx-auto max-w-3xl rounded-3xl border border-pink-100 bg-white p-6 sm:p-10 shadow-sm whitespace-pre-line leading-8 text-inkDark">' +
+            escapeHTML(ch.content.text) +
+          '</article>';
+      } else {
+        fontControls.classList.add('hidden');
+        fontControls.classList.remove('flex');
+        contentArea.innerHTML =
+          '<div class="mx-auto max-w-3xl rounded-3xl border border-pink-100 bg-white p-10 text-center text-sm text-inkSoft shadow-sm">' +
+            'ยังไม่มีเนื้อหาในตอนนี้' +
+          '</div>';
+      }
+
+      // โหลดโฆษณาเฉพาะด้านล่างท้ายตอน
+      mountAdsterra('reader-ad-slot');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function closeReader(reopenStoryModal) {
+      const lastItemIdx = currentReaderItemIdx;
+      document.getElementById('reader-view').classList.add('hidden');
+      document.getElementById('home-view').classList.remove('hidden');
+      mountAdsterra('home-ad-slot');
+
+      if (reopenStoryModal && lastItemIdx >= 0) {
+        openModal(lastItemIdx);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
 
     function toggleBookmark(idx, refreshModal) {
@@ -1121,7 +1451,16 @@
       renderCatalog();
     }
 
+    // Event Delegation
     document.addEventListener('click', (e) => {
+      const readBtn = e.target.closest('[data-read-item-idx]');
+      if (readBtn) {
+        const iIdx = parseInt(readBtn.dataset.readItemIdx, 10);
+        const cIdx = parseInt(readBtn.dataset.readChIdx, 10);
+        openReader(iIdx, cIdx);
+        return;
+      }
+
       const bookmarkBtn = e.target.closest('[data-bookmark-idx]');
       if (bookmarkBtn) {
         e.stopPropagation();
@@ -1178,6 +1517,34 @@
       }
     });
 
+    // ควบคุมหน้าอ่านรายตอน
+    document.getElementById('reader-back-btn').addEventListener('click', () => closeReader(true));
+    document.getElementById('reader-list-btn').addEventListener('click', () => closeReader(true));
+    document.getElementById('reader-home-btn').addEventListener('click', () => closeReader(false));
+    document.getElementById('reader-chapter-select').addEventListener('change', (e) => {
+      openReader(currentReaderItemIdx, parseInt(e.target.value, 10));
+    });
+    document.getElementById('reader-prev-btn').addEventListener('click', () => {
+      if (currentReaderChapterIdx > 0) openReader(currentReaderItemIdx, currentReaderChapterIdx - 1);
+    });
+    document.getElementById('reader-next-btn').addEventListener('click', () => {
+      const item = allItems[currentReaderItemIdx];
+      if (item && currentReaderChapterIdx < item.chapters.length - 1) {
+        openReader(currentReaderItemIdx, currentReaderChapterIdx + 1);
+      }
+    });
+    document.getElementById('font-dec-btn').addEventListener('click', () => {
+      novelFontSize = Math.max(13, novelFontSize - 2);
+      const box = document.getElementById('novel-text-box');
+      if (box) box.style.fontSize = novelFontSize + 'px';
+    });
+    document.getElementById('font-inc-btn').addEventListener('click', () => {
+      novelFontSize = Math.min(26, novelFontSize + 2);
+      const box = document.getElementById('novel-text-box');
+      if (box) box.style.fontSize = novelFontSize + 'px';
+    });
+
+    // ตั้งค่าข้อความหัวเว็บและท้ายเว็บ
     document.title = CONFIG.SITE_NAME;
     document.getElementById('site-name').textContent = CONFIG.SITE_NAME;
     const taglineEl = document.getElementById('site-tagline');
