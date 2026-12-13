@@ -35,6 +35,28 @@
       background-attachment: fixed;
       color: #3e2752;
       font-family: 'IBM Plex Sans Thai', sans-serif;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    input, textarea, select {
+      -webkit-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
+      user-select: text;
+      -webkit-touch-callout: default;
+    }
+    img {
+      -webkit-user-drag: none;
+      user-drag: none;
+      -webkit-touch-callout: none;
+    }
+    .protected-manga-img {
+      pointer-events: none;
+      -webkit-user-drag: none;
+      -webkit-touch-callout: none;
     }
     .no-scrollbar::-webkit-scrollbar {
       display: none;
@@ -60,6 +82,11 @@
     }
     .btn-pastel:hover {
       background: linear-gradient(135deg, #ec4899 0%, #a855f7 100%);
+    }
+    @media print {
+      body {
+        display: none !important;
+      }
     }
   </style>
 </head>
@@ -374,6 +401,74 @@
   </div>
 
   <script>
+    // =========================================================================
+    // ระบบป้องกันการคลิกขวา เซฟภาพ และก๊อปปี้ข้อมูล (ไม่บล็อกช่องค้นหาและโฆษณา)
+    // =========================================================================
+    (function initContentProtection() {
+      function isEditableTarget(el) {
+        if (!el || !el.tagName) return false;
+        const tag = el.tagName.toUpperCase();
+        return tag === 'INPUT' || tag === 'TEXTAREA' || el.isContentEditable;
+      }
+
+      function isInsideAd(el) {
+        return Boolean(el && el.closest && el.closest('#global-ad-section'));
+      }
+
+      document.addEventListener('contextmenu', (e) => {
+        if (isEditableTarget(e.target) || isInsideAd(e.target)) return;
+        e.preventDefault();
+      });
+
+      document.addEventListener('copy', (e) => {
+        if (isEditableTarget(e.target)) return;
+        e.preventDefault();
+      });
+
+      document.addEventListener('cut', (e) => {
+        if (isEditableTarget(e.target)) return;
+        e.preventDefault();
+      });
+
+      document.addEventListener('selectstart', (e) => {
+        if (isEditableTarget(e.target)) return;
+        e.preventDefault();
+      });
+
+      document.addEventListener('dragstart', (e) => {
+        if (isEditableTarget(e.target) || isInsideAd(e.target)) return;
+        e.preventDefault();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        const key = (e.key || '').toLowerCase();
+        const ctrlOrCmd = e.ctrlKey || e.metaKey;
+
+        // บล็อก F12
+        if (e.key === 'F12' || e.keyCode === 123) {
+          e.preventDefault();
+          return;
+        }
+
+        // บล็อกคีย์ลัด DevTools (Ctrl+Shift+I/J/C หรือ Cmd+Option+I/J/C)
+        if ((e.ctrlKey && e.shiftKey || e.metaKey && e.altKey) && ['i', 'j', 'c'].includes(key)) {
+          e.preventDefault();
+          return;
+        }
+
+        // บล็อก Ctrl/Cmd + U (ดูโค้ด), S (เซฟหน้า), P (พิมพ์)
+        if (ctrlOrCmd && ['u', 's', 'p'].includes(key)) {
+          e.preventDefault();
+          return;
+        }
+
+        // บล็อก Ctrl/Cmd + C / X / A นอกช่องพิมพ์ค้นหา
+        if (ctrlOrCmd && ['c', 'x', 'a'].includes(key) && !isEditableTarget(e.target)) {
+          e.preventDefault();
+        }
+      });
+    })();
+
     // =========================================================================
     // ตั้งค่าเว็บของคุณตรงนี้ (แก้ไขชื่อเว็บ / คำโปรยได้ตามใจชอบ)
     // =========================================================================
@@ -865,6 +960,7 @@
         '<img src="' + escapeHTML(item.cover_url) + '"' +
         ' alt="' + escapeHTML(item.title) + '"' +
         ' data-cover-idx="' + item.idx + '"' +
+        ' draggable="false"' +
         ' loading="lazy"' +
         ' class="h-full w-full object-cover ' + (imgClass || '') + '" />'
       );
@@ -1036,13 +1132,14 @@
         fontControls.classList.add('hidden');
         fontControls.classList.remove('flex');
         contentArea.innerHTML =
-          '<div class="mx-auto max-w-3xl overflow-hidden rounded-2xl bg-white shadow-md">' +
+          '<div class="mx-auto max-w-3xl overflow-hidden rounded-2xl bg-white shadow-md select-none">' +
             ch.content.images.map((src, pIdx) =>
               '<img src="' + escapeHTML(src) + '"' +
               ' alt="' + escapeHTML(item.title + ' ' + ch.epLabel + ' หน้า ' + (pIdx + 1)) + '"' +
               ' data-page-num="' + (pIdx + 1) + '"' +
+              ' draggable="false"' +
               ' loading="' + (pIdx < 3 ? 'eager' : 'lazy') + '"' +
-              ' class="block w-full h-auto select-none" />'
+              ' class="protected-manga-img block w-full h-auto select-none" />'
             ).join('') +
           '</div>';
 
@@ -1058,7 +1155,7 @@
         fontControls.classList.remove('hidden');
         fontControls.classList.add('flex');
         contentArea.innerHTML =
-          '<article id="novel-text-box" style="font-size:' + novelFontSize + 'px;" class="mx-auto max-w-3xl rounded-3xl border border-pink-100 bg-white p-6 sm:p-10 shadow-sm whitespace-pre-line leading-8 text-inkDark">' +
+          '<article id="novel-text-box" style="font-size:' + novelFontSize + 'px;" class="mx-auto max-w-3xl rounded-3xl border border-pink-100 bg-white p-6 sm:p-10 shadow-sm whitespace-pre-line leading-8 text-inkDark select-none">' +
             escapeHTML(ch.content.text) +
           '</article>';
       } else {
@@ -1350,7 +1447,6 @@
           '</div>'
         : '';
 
-      // รายการตอนเรียงลงมาทีละบรรทัด กดแล้วโหลดหน้าอ่านใหม่เพื่อให้โฆษณาท้ายตอนขึ้นครบทุกตอน
       const chaptersHTML = item.chapters.length > 0
         ? '<div class="mt-5 border-t border-pink-100 pt-4">' +
             '<div class="mb-2.5 flex items-center justify-between">' +
