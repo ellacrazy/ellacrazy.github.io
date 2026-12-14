@@ -236,15 +236,6 @@
             </button>
           </div>
         </section>
-
-        <!-- พื้นที่โฆษณาหน้าแรก (ด้านล่างสุด) -->
-        <section aria-label="ผู้สนับสนุน" class="overflow-hidden rounded-3xl border border-pink-100 bg-white/85 p-3 sm:p-4 shadow-sm shadow-purple-100/40">
-          <p class="mb-2 text-center text-[10px] tracking-wider text-inkSoft/60">ผู้สนับสนุน</p>
-          <div id="home-ad-slot" class="flex justify-center overflow-hidden">
-            <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/1a855fac65bb4f4f5e1f57f5c5f82407"></script>
-            <div id="container-1a855fac65bb4f4f5e1f57f5c5f82407" class="w-full"></div>
-          </div>
-        </section>
       </div>
     </main>
 
@@ -326,12 +317,6 @@
         </button>
       </div>
 
-      <!-- พื้นที่โฆษณาท้ายตอน (มีเฉพาะด้านล่างของทุกตอน) -->
-      <section aria-label="ผู้สนับสนุน" class="overflow-hidden rounded-3xl border border-pink-100 bg-white/90 p-3 sm:p-4 shadow-sm">
-        <p class="mb-2 text-center text-[10px] tracking-wider text-inkSoft/60">ผู้สนับสนุน</p>
-        <div id="reader-ad-slot" class="flex justify-center overflow-hidden"></div>
-      </section>
-
       <div class="pb-6 text-center">
         <button
           type="button"
@@ -344,7 +329,7 @@
     </main>
   </div>
 
-  <!-- หน้าต่างรายละเอียดเรื่อง (Modal พื้นหลังทึบ 100% อ่านง่าย — ไม่มีโฆษณา) -->
+  <!-- หน้าต่างรายละเอียดเรื่อง (Modal พื้นหลังทึบ 100% อ่านง่าย) -->
   <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-purple-950/55 p-4 backdrop-blur-sm">
     <div
       style="background: linear-gradient(155deg, #ffffff 0%, #fff7fb 55%, #f8f3ff 100%);"
@@ -372,8 +357,6 @@
       SHEET_ID: '1LZWRPikOnSk9OKWbv_7Nq2HW181b3h_JXi38htx348A',
       CHAPTERS_SHEET_NAME: 'chapters',
       CSV_FALLBACK_URL: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS8jiQyqU5NNYaPQ2T2yDnrisUl6T8133i5gZspE9YAXRyyHsf5IsQtNhDMLs9XrztG7KSxjgWt_ugJ/pub?gid=0&single=true&output=csv',
-      AD_SCRIPT_SRC: 'https://bauval.org/21/1a855fac65bb4f4f5e1f57f5c5f82407',
-      AD_CONTAINER_ID: 'container-1a855fac65bb4f4f5e1f57f5c5f82407',
     };
 
     const WEEK_DAYS = ['ทุกวัน', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์', 'อาทิตย์'];
@@ -595,30 +578,6 @@
       if (diffDays === 1) return 'เมื่อวาน';
       if (diffDays < 30) return diffDays + ' วันที่แล้ว';
       return dateObj.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' });
-    }
-
-    // ================= จัดการแสดงโฆษณา Adsterra (สลับตำแหน่งไม่ให้ ID ชนกัน) =================
-    function mountAdsterra(targetSlotId) {
-      const homeSlot = document.getElementById('home-ad-slot');
-      const readerSlot = document.getElementById('reader-ad-slot');
-      if (homeSlot) homeSlot.innerHTML = '';
-      if (readerSlot) readerSlot.innerHTML = '';
-
-      const target = document.getElementById(targetSlotId);
-      if (!target) return;
-
-      const container = document.createElement('div');
-      container.id = CONFIG.AD_CONTAINER_ID;
-      container.className = 'w-full';
-
-      const script = document.createElement('script');
-      script.async = true;
-      script.setAttribute('fetchpriority', 'high');
-      script.setAttribute('data-cfasync', 'false');
-      script.src = CONFIG.AD_SCRIPT_SRC;
-
-      target.appendChild(script);
-      target.appendChild(container);
     }
 
     // ================= ระบบดึงข้อมูลแบบ JSONP (ไม่ติด CORS) =================
@@ -1201,7 +1160,7 @@
       attachImageFallbackHandlers(grid);
     }
 
-    // ================= หน้าต่างรายละเอียดเรื่อง (ไม่มีโฆษณา + รายชื่อตอนเรียงบรรทัดลงมา) =================
+    // ================= หน้าต่างรายละเอียดเรื่อง (รายชื่อตอนเรียงบรรทัดลงมา) =================
     function openModal(idx) {
       const item = allItems[idx];
       if (!item) return;
@@ -1328,7 +1287,7 @@
       document.body.style.overflow = '';
     }
 
-    // ================= หน้าอ่านรายตอน (Reader Mode + โฆษณาท้ายตอนเท่านั้น) =================
+    // ================= หน้าอ่านรายตอน (Reader Mode) =================
     function openReader(itemIdx, chIdx) {
       const item = allItems[itemIdx];
       if (!item || !item.chapters || !item.chapters[chIdx]) return;
@@ -1393,8 +1352,6 @@
           '</div>';
       }
 
-      // โหลดโฆษณาเฉพาะด้านล่างท้ายตอน
-      mountAdsterra('reader-ad-slot');
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
@@ -1402,7 +1359,6 @@
       const lastItemIdx = currentReaderItemIdx;
       document.getElementById('reader-view').classList.add('hidden');
       document.getElementById('home-view').classList.remove('hidden');
-      mountAdsterra('home-ad-slot');
 
       if (reopenStoryModal && lastItemIdx >= 0) {
         openModal(lastItemIdx);
