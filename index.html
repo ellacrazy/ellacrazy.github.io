@@ -126,7 +126,7 @@
       </div>
     </header>
 
-    <main class="mx-auto max-w-7xl px-4 py-7 sm:px-6 space-y-8">
+    <main class="mx-auto max-w-7xl px-4 pt-7 pb-2 sm:px-6 space-y-8">
 
       <!-- กำลังโหลด -->
       <div id="loading-state" class="py-24 text-center">
@@ -238,25 +238,21 @@
         </section>
       </div>
     </main>
-
-    <footer class="mt-12 border-t border-pink-200/60 bg-white/65 py-8 text-center text-xs text-inkSoft">
-      <p id="footer-text"></p>
-    </footer>
   </div>
 
   <!-- ===================== มุมมองหน้าอ่านรายตอน (Reader View) ===================== -->
-  <div id="reader-view" class="hidden min-h-screen">
+  <div id="reader-view" class="hidden">
     <!-- แถบควบคุมด้านบนของหน้าอ่าน -->
     <header class="sticky top-0 z-40 border-b border-pink-200/70 bg-white/95 backdrop-blur-md shadow-sm">
       <div class="mx-auto flex max-w-4xl items-center justify-between gap-2 px-3 py-3 sm:px-5">
-        <button
-          type="button"
+        <a
           id="reader-back-btn"
+          href="./"
           class="flex shrink-0 items-center gap-1.5 rounded-2xl border border-purple-200 bg-purple-50 px-3 py-2 text-xs sm:text-sm font-semibold text-purple-800 hover:bg-purple-100 transition"
         >
           <span>←</span>
           <span>หน้ารายการตอน</span>
-        </button>
+        </a>
 
         <div class="min-w-0 flex-1 text-center">
           <p id="reader-story-title" class="truncate text-xs sm:text-sm font-bold text-inkDark"></p>
@@ -280,56 +276,110 @@
     </header>
 
     <!-- พื้นที่เนื้อหาของตอน -->
-    <main class="mx-auto max-w-4xl px-2 py-5 sm:px-5 space-y-6">
-      <!-- หัวข้อตอน -->
-      <div class="rounded-3xl border border-pink-100 bg-white/90 px-5 py-4 text-center shadow-sm">
-        <h2 id="reader-heading" class="text-base sm:text-lg font-bold text-inkDark"></h2>
-        <p id="reader-subheading" class="mt-0.5 text-xs sm:text-sm text-inkSoft"></p>
+    <main class="mx-auto max-w-4xl px-2 pt-5 pb-2 sm:px-5 space-y-6">
+      <!-- กำลังโหลดเนื้อหาตอน -->
+      <div id="reader-loading" class="py-24 text-center">
+        <div class="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-pink-200 border-t-purple-400"></div>
+        <p class="mt-4 text-sm text-inkSoft">กำลังโหลดเนื้อหาตอน...</p>
       </div>
 
-      <!-- เนื้อหาตอน (รูปภาพมังงะ หรือ ข้อความนิยาย) -->
-      <div id="reader-content-area"></div>
-
-      <!-- ปุ่มเปลี่ยนตอนท้ายตอน -->
-      <div class="flex flex-wrap items-center justify-between gap-2 rounded-3xl border border-pink-100 bg-white/90 p-3.5 sm:p-4 shadow-sm">
-        <button
-          type="button"
-          id="reader-prev-btn"
-          class="flex-1 min-w-[110px] rounded-2xl border border-purple-200 bg-purple-50 px-4 py-2.5 text-xs sm:text-sm font-semibold text-purple-800 hover:bg-purple-100 disabled:opacity-40 disabled:cursor-not-allowed transition"
-        >
-          ← ตอนก่อนหน้า
-        </button>
-
-        <button
-          type="button"
-          id="reader-list-btn"
-          class="rounded-2xl border border-pink-200 bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-ink hover:bg-pink-50 transition"
-        >
-          สารบัญตอน
-        </button>
-
-        <button
-          type="button"
-          id="reader-next-btn"
-          class="btn-pastel flex-1 min-w-[110px] rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-md shadow-pink-200 disabled:opacity-40 disabled:cursor-not-allowed transition"
-        >
-          ตอนถัดไป →
-        </button>
+      <!-- แจ้งเตือนหากไม่พบตอนหรือโหลดไม่สำเร็จ -->
+      <div id="reader-error" class="hidden rounded-3xl border border-pink-300 bg-white/95 p-8 text-center shadow-sm">
+        <p class="text-base font-bold text-pink-600">ไม่พบตอนนี้หรือโหลดข้อมูลไม่สำเร็จ</p>
+        <p id="reader-error-detail" class="mt-1.5 text-xs text-inkSoft"></p>
+        <a id="reader-error-home" href="./" class="btn-pastel mt-4 inline-block rounded-2xl px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-pink-200">
+          กลับหน้าหลัก
+        </a>
       </div>
 
-      <div class="pb-6 text-center">
-        <button
-          type="button"
-          id="reader-home-btn"
-          class="text-xs font-semibold text-inkSoft hover:text-pinkDeep underline underline-offset-4 transition"
-        >
-          กลับหน้าหลัก เอลล่าบ้าแปล
-        </button>
+      <div id="reader-body" class="hidden space-y-6">
+        <!-- หัวข้อตอน -->
+        <div class="rounded-3xl border border-pink-100 bg-white/90 px-5 py-4 text-center shadow-sm">
+          <h2 id="reader-heading" class="text-base sm:text-lg font-bold text-inkDark"></h2>
+          <p id="reader-subheading" class="mt-0.5 text-xs sm:text-sm text-inkSoft"></p>
+        </div>
+
+        <!-- เนื้อหาตอน (รูปภาพมังงะ หรือ ข้อความนิยาย) -->
+        <div id="reader-content-area"></div>
+
+        <!-- ปุ่มเปลี่ยนตอนท้ายตอน -->
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-3xl border border-pink-100 bg-white/90 p-3.5 sm:p-4 shadow-sm">
+          <button
+            type="button"
+            id="reader-prev-btn"
+            class="flex-1 min-w-[110px] rounded-2xl border border-purple-200 bg-purple-50 px-4 py-2.5 text-xs sm:text-sm font-semibold text-purple-800 hover:bg-purple-100 disabled:opacity-40 disabled:cursor-not-allowed transition"
+          >
+            ← ตอนก่อนหน้า
+          </button>
+
+          <a
+            id="reader-list-btn"
+            href="./"
+            class="rounded-2xl border border-pink-200 bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-ink hover:bg-pink-50 transition"
+          >
+            สารบัญตอน
+          </a>
+
+          <button
+            type="button"
+            id="reader-next-btn"
+            class="btn-pastel flex-1 min-w-[110px] rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-md shadow-pink-200 disabled:opacity-40 disabled:cursor-not-allowed transition"
+          >
+            ตอนถัดไป →
+          </button>
+        </div>
       </div>
     </main>
   </div>
 
-  <!-- หน้าต่างรายละเอียดเรื่อง (Modal พื้นหลังทึบ 100% อ่านง่าย) -->
+  <!-- สลับมุมมองทันทีหากเปิดลิงก์หน้าอ่าน เพื่อให้โฆษณาโหลดในพื้นที่ขนาดจริงทันที -->
+  <script>
+    (function () {
+      const p = new URLSearchParams(window.location.search);
+      window.__IS_READER_MODE__ = p.has('title') && p.has('ep');
+      if (window.__IS_READER_MODE__) {
+        document.getElementById('home-view').classList.add('hidden');
+        document.getElementById('reader-view').classList.remove('hidden');
+      }
+    })();
+  </script>
+
+  <!-- พื้นที่โฆษณา HilltopAds (แสดงด้านล่างสุดของหน้าแรก และท้ายทุกตอนของหน้าอ่าน) -->
+  <section id="global-ad-section" aria-label="ผู้สนับสนุน" class="mx-auto mt-6 max-w-7xl px-4 sm:px-6">
+    <div class="flex w-full justify-center overflow-hidden">
+      <script>
+      (function(pojmxnk){
+      var d = document,
+          s = d.createElement('script'),
+          l = d.currentScript || d.scripts[d.scripts.length - 1];
+      s.settings = pojmxnk || {};
+      s.src = "\/\/imperturbablemodel.com\/bnXfV\/s.dqG\/lu0RYSW\/cT\/ge\/ml9euCZwUrlckcP\/TLcz3FMTjxgF5-O-TaMBt\/NTzkceyJOgDwk\/5dN_wE";
+      s.async = true;
+      s.referrerPolicy = 'no-referrer-when-downgrade';
+      l.parentNode.insertBefore(s, l);
+      })({})
+      </script>
+    </div>
+  </section>
+
+  <script>
+    if (window.__IS_READER_MODE__) {
+      const adSec = document.getElementById('global-ad-section');
+      adSec.classList.remove('max-w-7xl', 'px-4', 'sm:px-6');
+      adSec.classList.add('max-w-4xl', 'px-2', 'sm:px-5');
+    }
+  </script>
+
+  <footer class="mt-10 border-t border-pink-200/60 bg-white/65 py-8 text-center text-xs text-inkSoft space-y-2">
+    <div id="footer-home-link-wrap" class="hidden">
+      <a id="footer-home-link" href="./" class="font-semibold text-ink hover:text-pinkDeep underline underline-offset-4 transition">
+        กลับหน้าหลัก เอลล่าบ้าแปล
+      </a>
+    </div>
+    <p id="footer-text"></p>
+  </footer>
+
+  <!-- หน้าต่างรายละเอียดเรื่อง (Modal พื้นหลังทึบ 100% อ่านง่าย — ไม่มีโฆษณา) -->
   <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-purple-950/55 p-4 backdrop-blur-sm">
     <div
       style="background: linear-gradient(155deg, #ffffff 0%, #fff7fb 55%, #f8f3ff 100%);"
@@ -368,11 +418,19 @@
       { key: 'completed', label: 'จบแล้ว' },
     ];
 
+    const urlParams = new URLSearchParams(window.location.search);
+    const isReaderMode = Boolean(window.__IS_READER_MODE__);
+
     let allItems = [];
     let chaptersByTitle = new Map();
-    let currentReaderItemIdx = -1;
+    let currentReaderItem = null;
     let currentReaderChapterIdx = -1;
+
     let novelFontSize = 16;
+    try {
+      const savedSize = parseInt(localStorage.getItem('ellabaplae_novel_font_size') || '16', 10);
+      if (!isNaN(savedSize) && savedSize >= 13 && savedSize <= 26) novelFontSize = savedSize;
+    } catch {}
 
     let bookmarks = [];
     try {
@@ -390,6 +448,18 @@
       genres: new Set(),
       onlyBookmarks: false,
     };
+
+    function getBasePath() {
+      return window.location.pathname || './';
+    }
+
+    function buildChapterUrl(title, chIdx) {
+      return getBasePath() + '?title=' + encodeURIComponent(title) + '&ep=' + chIdx;
+    }
+
+    function buildOpenModalUrl(title) {
+      return getBasePath() + '?open=' + encodeURIComponent(title);
+    }
 
     function cleanText(val) {
       if (val === null || val === undefined) return '';
@@ -839,9 +909,15 @@
     }
 
     async function loadData() {
-      document.getElementById('loading-state').classList.remove('hidden');
-      document.getElementById('error-state').classList.add('hidden');
-      document.getElementById('main-content').classList.add('hidden');
+      if (isReaderMode) {
+        document.getElementById('reader-loading').classList.remove('hidden');
+        document.getElementById('reader-error').classList.add('hidden');
+        document.getElementById('reader-body').classList.add('hidden');
+      } else {
+        document.getElementById('loading-state').classList.remove('hidden');
+        document.getElementById('error-state').classList.add('hidden');
+        document.getElementById('main-content').classList.add('hidden');
+      }
 
       try {
         const [rows, chapterRows] = await Promise.all([
@@ -899,13 +975,35 @@
           throw new Error('ยังไม่พบข้อมูลเรื่องใน Google Sheets หรือหัวคอลัมน์แถวที่ 1 ไม่ตรง');
         }
 
-        initUI();
-        document.getElementById('loading-state').classList.add('hidden');
-        document.getElementById('main-content').classList.remove('hidden');
+        if (isReaderMode) {
+          renderReaderFromParams();
+        } else {
+          initUI();
+          document.getElementById('loading-state').classList.add('hidden');
+          document.getElementById('main-content').classList.remove('hidden');
+
+          // หากกดกลับมาจากหน้าอ่าน ให้เปิดป๊อปอัปเรื่องเดิมให้อัตโนมัติ
+          const openParam = urlParams.get('open');
+          if (openParam) {
+            const targetKey = normalizeTitleKey(openParam);
+            const found = allItems.find(i => normalizeTitleKey(i.title) === targetKey);
+            if (found) openModal(found.idx);
+            try {
+              window.history.replaceState({}, '', getBasePath());
+            } catch {}
+          }
+        }
       } catch (err) {
-        document.getElementById('loading-state').classList.add('hidden');
-        document.getElementById('error-state').classList.remove('hidden');
-        document.getElementById('error-detail').textContent = err.message || 'กรุณาตรวจสอบสิทธิ์การแชร์ Google Sheets แล้วลองใหม่อีกครั้ง';
+        if (isReaderMode) {
+          document.getElementById('reader-loading').classList.add('hidden');
+          document.getElementById('reader-error').classList.remove('hidden');
+          document.getElementById('reader-error-detail').textContent = err.message || 'กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่อีกครั้ง';
+          document.getElementById('reader-error-home').href = getBasePath();
+        } else {
+          document.getElementById('loading-state').classList.add('hidden');
+          document.getElementById('error-state').classList.remove('hidden');
+          document.getElementById('error-detail').textContent = err.message || 'กรุณาตรวจสอบสิทธิ์การแชร์ Google Sheets แล้วลองใหม่อีกครั้ง';
+        }
       }
     }
 
@@ -915,6 +1013,94 @@
       renderStatusTabs();
       renderExtraFilters();
       renderCatalog();
+    }
+
+    // ================= หน้าอ่านรายตอนแบบโหลดขึ้นหน้าใหม่ =================
+    function renderReaderFromParams() {
+      const titleParam = urlParams.get('title') || '';
+      const epParam = parseInt(urlParams.get('ep') || '0', 10);
+      const targetKey = normalizeTitleKey(titleParam);
+      const item = allItems.find(i => normalizeTitleKey(i.title) === targetKey);
+
+      document.getElementById('reader-loading').classList.add('hidden');
+
+      if (!item || !item.chapters || isNaN(epParam) || !item.chapters[epParam]) {
+        document.getElementById('reader-error').classList.remove('hidden');
+        document.getElementById('reader-error-detail').textContent = 'ไม่พบข้อมูลตอนที่ต้องการอ่านใน Google Sheets';
+        document.getElementById('reader-error-home').href = getBasePath();
+        return;
+      }
+
+      currentReaderItem = item;
+      currentReaderChapterIdx = epParam;
+      const ch = item.chapters[epParam];
+
+      document.title = item.title + ' · ' + ch.epLabel + ' — ' + CONFIG.SITE_NAME;
+      document.getElementById('reader-back-btn').href = buildOpenModalUrl(item.title);
+      document.getElementById('reader-list-btn').href = buildOpenModalUrl(item.title);
+      document.getElementById('footer-home-link').href = getBasePath();
+      document.getElementById('footer-home-link-wrap').classList.remove('hidden');
+
+      document.getElementById('reader-story-title').textContent = item.title;
+      document.getElementById('reader-chapter-label').textContent = ch.epLabel + (ch.epTitle ? ' · ' + ch.epTitle : '');
+      document.getElementById('reader-heading').textContent = item.title;
+      document.getElementById('reader-subheading').textContent = ch.epLabel + (ch.epTitle ? ' — ' + ch.epTitle : '');
+
+      // ตัวเลือกตอนด้านบน
+      const selectEl = document.getElementById('reader-chapter-select');
+      selectEl.innerHTML = item.chapters.map((c, idx) =>
+        '<option value="' + idx + '"' + (idx === epParam ? ' selected' : '') + '>' +
+          escapeHTML(c.epLabel + (c.epTitle ? ' ' + c.epTitle : '')) +
+        '</option>'
+      ).join('');
+
+      // ปุ่มตอนก่อนหน้า / ตอนถัดไป
+      document.getElementById('reader-prev-btn').disabled = epParam <= 0;
+      document.getElementById('reader-next-btn').disabled = epParam >= item.chapters.length - 1;
+
+      // แสดงเนื้อหา (รูปภาพ หรือ นิยาย)
+      const contentArea = document.getElementById('reader-content-area');
+      const fontControls = document.getElementById('novel-font-controls');
+
+      if (ch.content.mode === 'images') {
+        fontControls.classList.add('hidden');
+        fontControls.classList.remove('flex');
+        contentArea.innerHTML =
+          '<div class="mx-auto max-w-3xl overflow-hidden rounded-2xl bg-white shadow-md">' +
+            ch.content.images.map((src, pIdx) =>
+              '<img src="' + escapeHTML(src) + '"' +
+              ' alt="' + escapeHTML(item.title + ' ' + ch.epLabel + ' หน้า ' + (pIdx + 1)) + '"' +
+              ' data-page-num="' + (pIdx + 1) + '"' +
+              ' loading="' + (pIdx < 3 ? 'eager' : 'lazy') + '"' +
+              ' class="block w-full h-auto select-none" />'
+            ).join('') +
+          '</div>';
+
+        contentArea.querySelectorAll('img[data-page-num]').forEach(img => {
+          img.addEventListener('error', () => {
+            const box = document.createElement('div');
+            box.className = 'border-b border-pink-100 bg-pink-50/60 py-10 text-center text-xs text-inkSoft';
+            box.textContent = 'ไม่สามารถโหลดรูปหน้าที่ ' + img.dataset.pageNum + ' ได้';
+            img.replaceWith(box);
+          });
+        });
+      } else if (ch.content.mode === 'text') {
+        fontControls.classList.remove('hidden');
+        fontControls.classList.add('flex');
+        contentArea.innerHTML =
+          '<article id="novel-text-box" style="font-size:' + novelFontSize + 'px;" class="mx-auto max-w-3xl rounded-3xl border border-pink-100 bg-white p-6 sm:p-10 shadow-sm whitespace-pre-line leading-8 text-inkDark">' +
+            escapeHTML(ch.content.text) +
+          '</article>';
+      } else {
+        fontControls.classList.add('hidden');
+        fontControls.classList.remove('flex');
+        contentArea.innerHTML =
+          '<div class="mx-auto max-w-3xl rounded-3xl border border-pink-100 bg-white p-10 text-center text-sm text-inkSoft shadow-sm">' +
+            'ยังไม่มีเนื้อหาในตอนนี้' +
+          '</div>';
+      }
+
+      document.getElementById('reader-body').classList.remove('hidden');
     }
 
     // ส่วนที่ 1: แสดงเรื่องอัปเดตล่าสุดเพียง 1 เรื่อง (พื้นหลังสีเหลืองพาสเทลล้วน)
@@ -1160,7 +1346,7 @@
       attachImageFallbackHandlers(grid);
     }
 
-    // ================= หน้าต่างรายละเอียดเรื่อง (รายชื่อตอนเรียงบรรทัดลงมา) =================
+    // ================= หน้าต่างรายละเอียดเรื่อง (ไม่มีโฆษณา + รายชื่อตอนเรียงบรรทัดลงมา) =================
     function openModal(idx) {
       const item = allItems[idx];
       if (!item) return;
@@ -1195,7 +1381,7 @@
           '</div>'
         : '';
 
-      // รายการตอนเรียงลงมาทีละบรรทัด (ตอนที่ 1, ตอนที่ 2, ตอนที่ 3...)
+      // รายการตอนเรียงลงมาทีละบรรทัด กดแล้วโหลดขึ้นหน้าใหม่จริง
       const chaptersHTML = item.chapters.length > 0
         ? '<div class="mt-5 border-t border-pink-100 pt-4">' +
             '<div class="mb-2.5 flex items-center justify-between">' +
@@ -1207,13 +1393,13 @@
             '</div>' +
             '<div class="flex flex-col gap-2">' +
               item.chapters.map((ch, chIdx) =>
-                '<button type="button" data-read-item-idx="' + item.idx + '" data-read-ch-idx="' + chIdx + '" class="flex w-full items-center justify-between gap-3 rounded-2xl border border-purple-100 bg-white px-4 py-3 text-left shadow-sm transition hover:border-pink-300 hover:bg-pink-50/70">' +
+                '<a href="' + escapeHTML(buildChapterUrl(item.title, chIdx)) + '" class="flex w-full items-center justify-between gap-3 rounded-2xl border border-purple-100 bg-white px-4 py-3 text-left shadow-sm transition hover:border-pink-300 hover:bg-pink-50/70">' +
                   '<div class="min-w-0 flex-1">' +
                     '<span class="text-sm font-bold text-inkDark">' + escapeHTML(ch.epLabel) + '</span>' +
                     (ch.epTitle ? '<span class="ml-2 text-xs sm:text-sm text-inkSoft">' + escapeHTML(ch.epTitle) + '</span>' : '') +
                   '</div>' +
                   '<span class="shrink-0 rounded-xl bg-pink-100 px-3 py-1 text-xs font-semibold text-pink-700">อ่าน →</span>' +
-                '</button>'
+                '</a>'
               ).join('') +
             '</div>' +
           '</div>'
@@ -1287,86 +1473,6 @@
       document.body.style.overflow = '';
     }
 
-    // ================= หน้าอ่านรายตอน (Reader Mode) =================
-    function openReader(itemIdx, chIdx) {
-      const item = allItems[itemIdx];
-      if (!item || !item.chapters || !item.chapters[chIdx]) return;
-
-      currentReaderItemIdx = itemIdx;
-      currentReaderChapterIdx = chIdx;
-      const ch = item.chapters[chIdx];
-
-      closeModal();
-      document.getElementById('home-view').classList.add('hidden');
-      document.getElementById('reader-view').classList.remove('hidden');
-
-      document.getElementById('reader-story-title').textContent = item.title;
-      document.getElementById('reader-chapter-label').textContent = ch.epLabel + (ch.epTitle ? ' · ' + ch.epTitle : '');
-      document.getElementById('reader-heading').textContent = item.title;
-      document.getElementById('reader-subheading').textContent = ch.epLabel + (ch.epTitle ? ' — ' + ch.epTitle : '');
-
-      // ตัวเลือกตอนด้านบน
-      const selectEl = document.getElementById('reader-chapter-select');
-      selectEl.innerHTML = item.chapters.map((c, idx) =>
-        '<option value="' + idx + '"' + (idx === chIdx ? ' selected' : '') + '>' +
-          escapeHTML(c.epLabel + (c.epTitle ? ' ' + c.epTitle : '')) +
-        '</option>'
-      ).join('');
-
-      // ปุ่มตอนก่อนหน้า / ตอนถัดไป
-      const prevBtn = document.getElementById('reader-prev-btn');
-      const nextBtn = document.getElementById('reader-next-btn');
-      prevBtn.disabled = chIdx <= 0;
-      nextBtn.disabled = chIdx >= item.chapters.length - 1;
-
-      // แสดงเนื้อหา (รูปภาพ หรือ นิยาย)
-      const contentArea = document.getElementById('reader-content-area');
-      const fontControls = document.getElementById('novel-font-controls');
-
-      if (ch.content.mode === 'images') {
-        fontControls.classList.add('hidden');
-        fontControls.classList.remove('flex');
-        contentArea.innerHTML =
-          '<div class="mx-auto max-w-3xl overflow-hidden rounded-2xl bg-white shadow-md">' +
-            ch.content.images.map((src, pIdx) =>
-              '<img src="' + escapeHTML(src) + '"' +
-              ' alt="' + escapeHTML(item.title + ' ' + ch.epLabel + ' หน้า ' + (pIdx + 1)) + '"' +
-              ' loading="' + (pIdx < 3 ? 'eager' : 'lazy') + '"' +
-              ' class="block w-full h-auto select-none"' +
-              ' onerror="this.outerHTML=\'<div class=\\\'border-b border-pink-100 bg-pink-50/60 py-10 text-center text-xs text-inkSoft\\\'>ไม่สามารถโหลดรูปหน้าที่ ' + (pIdx + 1) + ' ได้</div>\'" />'
-            ).join('') +
-          '</div>';
-      } else if (ch.content.mode === 'text') {
-        fontControls.classList.remove('hidden');
-        fontControls.classList.add('flex');
-        contentArea.innerHTML =
-          '<article id="novel-text-box" style="font-size:' + novelFontSize + 'px;" class="mx-auto max-w-3xl rounded-3xl border border-pink-100 bg-white p-6 sm:p-10 shadow-sm whitespace-pre-line leading-8 text-inkDark">' +
-            escapeHTML(ch.content.text) +
-          '</article>';
-      } else {
-        fontControls.classList.add('hidden');
-        fontControls.classList.remove('flex');
-        contentArea.innerHTML =
-          '<div class="mx-auto max-w-3xl rounded-3xl border border-pink-100 bg-white p-10 text-center text-sm text-inkSoft shadow-sm">' +
-            'ยังไม่มีเนื้อหาในตอนนี้' +
-          '</div>';
-      }
-
-      window.scrollTo({ top: 0, behavior: 'instant' });
-    }
-
-    function closeReader(reopenStoryModal) {
-      const lastItemIdx = currentReaderItemIdx;
-      document.getElementById('reader-view').classList.add('hidden');
-      document.getElementById('home-view').classList.remove('hidden');
-
-      if (reopenStoryModal && lastItemIdx >= 0) {
-        openModal(lastItemIdx);
-      } else {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-    }
-
     function toggleBookmark(idx, refreshModal) {
       const item = allItems[idx];
       if (!item) return;
@@ -1409,14 +1515,6 @@
 
     // Event Delegation
     document.addEventListener('click', (e) => {
-      const readBtn = e.target.closest('[data-read-item-idx]');
-      if (readBtn) {
-        const iIdx = parseInt(readBtn.dataset.readItemIdx, 10);
-        const cIdx = parseInt(readBtn.dataset.readChIdx, 10);
-        openReader(iIdx, cIdx);
-        return;
-      }
-
       const bookmarkBtn = e.target.closest('[data-bookmark-idx]');
       if (bookmarkBtn) {
         e.stopPropagation();
@@ -1473,29 +1571,31 @@
       }
     });
 
-    // ควบคุมหน้าอ่านรายตอน
-    document.getElementById('reader-back-btn').addEventListener('click', () => closeReader(true));
-    document.getElementById('reader-list-btn').addEventListener('click', () => closeReader(true));
-    document.getElementById('reader-home-btn').addEventListener('click', () => closeReader(false));
+    // ควบคุมหน้าอ่านรายตอน (โหลดขึ้นหน้าใหม่ทุกครั้งที่เปลี่ยนตอน)
     document.getElementById('reader-chapter-select').addEventListener('change', (e) => {
-      openReader(currentReaderItemIdx, parseInt(e.target.value, 10));
+      if (currentReaderItem) {
+        window.location.href = buildChapterUrl(currentReaderItem.title, parseInt(e.target.value, 10));
+      }
     });
     document.getElementById('reader-prev-btn').addEventListener('click', () => {
-      if (currentReaderChapterIdx > 0) openReader(currentReaderItemIdx, currentReaderChapterIdx - 1);
+      if (currentReaderItem && currentReaderChapterIdx > 0) {
+        window.location.href = buildChapterUrl(currentReaderItem.title, currentReaderChapterIdx - 1);
+      }
     });
     document.getElementById('reader-next-btn').addEventListener('click', () => {
-      const item = allItems[currentReaderItemIdx];
-      if (item && currentReaderChapterIdx < item.chapters.length - 1) {
-        openReader(currentReaderItemIdx, currentReaderChapterIdx + 1);
+      if (currentReaderItem && currentReaderChapterIdx < currentReaderItem.chapters.length - 1) {
+        window.location.href = buildChapterUrl(currentReaderItem.title, currentReaderChapterIdx + 1);
       }
     });
     document.getElementById('font-dec-btn').addEventListener('click', () => {
       novelFontSize = Math.max(13, novelFontSize - 2);
+      try { localStorage.setItem('ellabaplae_novel_font_size', String(novelFontSize)); } catch {}
       const box = document.getElementById('novel-text-box');
       if (box) box.style.fontSize = novelFontSize + 'px';
     });
     document.getElementById('font-inc-btn').addEventListener('click', () => {
       novelFontSize = Math.min(26, novelFontSize + 2);
+      try { localStorage.setItem('ellabaplae_novel_font_size', String(novelFontSize)); } catch {}
       const box = document.getElementById('novel-text-box');
       if (box) box.style.fontSize = novelFontSize + 'px';
     });
